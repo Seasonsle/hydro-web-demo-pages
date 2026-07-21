@@ -154,7 +154,7 @@
       display: flex;
       align-items: center;
       gap: 1rem;
-      margin: 1.4rem 0 clamp(2.5rem, 7vh, 4.8rem);
+      margin: 1.4rem 0 0.75rem;
       color: var(--muted);
       font-size: 0.8rem;
       letter-spacing: 0.34em;
@@ -165,6 +165,17 @@
       flex: 1;
       height: 1px;
       background: linear-gradient(90deg, var(--line), transparent);
+    }
+
+    .dedication {
+      margin: 0 0 clamp(2.5rem, 7vh, 4.8rem);
+      padding-right: 0.35rem;
+      color: rgba(166, 61, 47, 0.8);
+      font-family: Georgia, "Songti SC", "STSong", serif;
+      font-size: 0.72rem;
+      font-style: italic;
+      letter-spacing: 0.14em;
+      text-align: right;
     }
 
     blockquote {
@@ -346,7 +357,7 @@
       .side-note { display: none; }
       .flower { right: -28%; top: 1%; width: 310px; opacity: 0.34; }
       h1 { font-size: clamp(3.25rem, 17vw, 5.4rem); }
-      .subtitle { margin-bottom: 2.8rem; }
+      .dedication { margin-bottom: 2.8rem; }
       blockquote { padding-right: 0.4rem; }
       .stanza { line-height: 2; letter-spacing: 0.1em; }
     }
@@ -374,6 +385,7 @@
       <p class="eyebrow">诗 · 意 · 栖 · 居</p>
       <h1 id="poem-title">生如夏花</h1>
       <p class="subtitle">一页献给明亮而短暂的生命</p>
+      <p class="dedication">for 赵钇瑞</p>
 
       <blockquote>
         “生如夏花之绚烂，死如秋叶之静美。”
