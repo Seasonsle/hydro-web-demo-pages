@@ -1,41 +1,45 @@
 /* ==========================================================================
  * 淮河流域植被生产力与复合干旱生态水文诊断系统 V1.0 (HuaiEcoHydro Studio)
- * Editorial Scientific Cartography Theme Tokens
+ * Editorial Scientific Atlas & Nature-Inspired Dual Theme Tokens
  * ========================================================================== */
 
 :root {
-  --bg: #F4F2EC;
-  --bg-grid: rgba(23, 39, 34, 0.038);
+  --bg: #F3F1EA;
+  --bg-grid: rgba(22, 38, 33, 0.036);
   --surface: #FFFFFF;
-  --surface-elevated: #FAF9F5;
-  --surface-muted: #ECEAE1;
-  --surface-hover: #E5E2D6;
+  --surface-elevated: #FAF9F4;
+  --surface-muted: #ECE9DF;
+  --surface-hover: #E4E0D4;
+  --topbar-glass: rgba(255, 255, 255, 0.86);
+  --floating-glass: rgba(255, 255, 255, 0.92);
+
   --border: #DCD8CC;
   --border-strong: #C2BCAC;
 
-  --text: #172722;
-  --text-secondary: #3B4F48;
-  --text-muted: #566A62;
-  --text-subtle: #788A83;
+  --text: #162621;
+  --text-secondary: #374C45;
+  --text-muted: #53675F;
+  --text-subtle: #768881;
 
-  --accent: #1A7459;
-  --accent-strong: #135A45;
-  --accent-soft: rgba(26, 116, 89, 0.10);
-  --hydro: #2563A6;
-  --hydro-soft: rgba(37, 99, 166, 0.10);
-  --drought: #C75137;
-  --drought-soft: rgba(199, 81, 55, 0.12);
-  --amber: #C98A1C;
-  --amber-soft: rgba(201, 138, 28, 0.13);
+  --accent: #156B52;
+  --accent-strong: #0E533F;
+  --accent-soft: rgba(21, 107, 82, 0.10);
+  --hydro: #235D9F;
+  --hydro-soft: rgba(35, 93, 159, 0.10);
+  --drought: #C44931;
+  --drought-soft: rgba(196, 73, 49, 0.12);
+  --amber: #C58319;
+  --amber-soft: rgba(197, 131, 25, 0.13);
 
   --map-bg: #F6F5F0;
-  --chart-bg: #FAF9F5;
-  --chart-grid: rgba(23, 39, 34, 0.08);
-  --chart-axis: #566A62;
+  --chart-bg: #FAF9F4;
+  --chart-grid: rgba(22, 38, 33, 0.08);
+  --chart-axis: #53675F;
 
-  --shadow-sm: 0 1px 2px rgba(18, 32, 27, 0.05), 0 1px 3px rgba(18, 32, 27, 0.04);
-  --shadow-md: 0 10px 28px rgba(18, 32, 27, 0.08), 0 2px 8px rgba(18, 32, 27, 0.04);
-  --shadow-lg: 0 24px 56px rgba(15, 28, 24, 0.16);
+  --shadow-sm: 0 1px 2px rgba(17, 32, 26, 0.04), 0 1px 3px rgba(17, 32, 26, 0.03);
+  --shadow-card: 0 1px 2px rgba(17, 32, 26, 0.04), 0 8px 24px rgba(17, 32, 26, 0.05);
+  --shadow-md: 0 12px 30px rgba(17, 32, 26, 0.09), 0 2px 8px rgba(17, 32, 26, 0.04);
+  --shadow-lg: 0 24px 56px rgba(15, 28, 24, 0.18);
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -46,38 +50,42 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0E1413;
-  --bg-grid: rgba(140, 161, 154, 0.05);
-  --surface: #151E1D;
-  --surface-elevated: #182321;
-  --surface-muted: #1B2725;
-  --surface-hover: #22312E;
-  --border: #283835;
-  --border-strong: #384E4A;
+  --bg: #0B1211;
+  --bg-grid: rgba(140, 161, 154, 0.045);
+  --surface: #131D1B;
+  --surface-elevated: #182523;
+  --surface-muted: #1D2C2A;
+  --surface-hover: #243734;
+  --topbar-glass: rgba(19, 29, 27, 0.86);
+  --floating-glass: rgba(20, 30, 28, 0.90);
+
+  --border: #253734;
+  --border-strong: #344B47;
 
   --text: #E6F0EC;
-  --text-secondary: #BDD0C9;
-  --text-muted: #8CA19A;
-  --text-subtle: #667B74;
+  --text-secondary: #BFD2CB;
+  --text-muted: #8BA199;
+  --text-subtle: #647A73;
 
-  --accent: #38C998;
-  --accent-strong: #4FE0AF;
-  --accent-soft: rgba(56, 201, 152, 0.14);
-  --hydro: #58B8F0;
-  --hydro-soft: rgba(88, 184, 240, 0.14);
-  --drought: #F07358;
-  --drought-soft: rgba(240, 115, 88, 0.15);
+  --accent: #3BD4A1;
+  --accent-strong: #53E3B3;
+  --accent-soft: rgba(59, 212, 161, 0.14);
+  --hydro: #5ABEF2;
+  --hydro-soft: rgba(90, 190, 242, 0.14);
+  --drought: #F2765B;
+  --drought-soft: rgba(242, 118, 91, 0.15);
   --amber: #F0B84C;
   --amber-soft: rgba(240, 184, 76, 0.15);
 
-  --map-bg: #101716;
-  --chart-bg: #111918;
+  --map-bg: #0F1716;
+  --chart-bg: #101918;
   --chart-grid: rgba(230, 240, 236, 0.08);
-  --chart-axis: #8CA19A;
+  --chart-axis: #8BA199;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.36);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.60);
 }
 
 *,

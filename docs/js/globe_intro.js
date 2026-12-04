@@ -199,7 +199,7 @@
         idx ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy);
       });
       ctx.closePath();
-      ctx.fillStyle = "rgba(56, 201, 152, 0.22)";
+      ctx.fillStyle = "rgba(59, 212, 161, 0.22)";
       ctx.fill();
       ctx.strokeStyle = "rgba(126, 234, 208, 0.92)";
       ctx.lineWidth = 1.8;
@@ -224,8 +224,8 @@
       var rotLat = view.rotLat;
 
       var glow = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.28);
-      glow.addColorStop(0, "rgba(79, 224, 175, 0.18)");
-      glow.addColorStop(1, "rgba(79, 224, 175, 0)");
+      glow.addColorStop(0, "rgba(83, 227, 179, 0.18)");
+      glow.addColorStop(1, "rgba(83, 227, 179, 0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, R * 1.28, 0, Math.PI * 2);
@@ -281,7 +281,7 @@
 
       drawHuaiheFootprint(cx, cy, R, rotLon, rotLat);
 
-      ctx.strokeStyle = "rgba(79, 224, 175, 0.55)";
+      ctx.strokeStyle = "rgba(83, 227, 179, 0.55)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -302,7 +302,7 @@
           ctx.arc(target.sx, target.sy, 4.2 + diveZoom * 0.35, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = "rgba(240, 115, 88, 0.85)";
+          ctx.strokeStyle = "rgba(242, 118, 91, 0.85)";
           ctx.lineWidth = 1.1;
           var cs = 16 + diveZoom * 1.1;
           ctx.beginPath();
@@ -322,7 +322,11 @@
     function enterPickPhase() {
       phase = "pick";
       phaseStart = performance.now();
-      picker.classList.add("is-active");
+      if (root.Motion) {
+        root.Motion.playGlobePicker(picker);
+      } else {
+        picker.classList.add("is-active");
+      }
       canvas.classList.add("is-pickable");
       skipBtn.textContent = "直接进入诊断工作台 ›";
     }
@@ -379,7 +383,7 @@
           drawGlobe(now);
           if (t2 > 0.72) {
             ctx.globalAlpha = (t2 - 0.72) / 0.28;
-            ctx.fillStyle = "#F4F2EC";
+            ctx.fillStyle = "#F3F1EA";
             ctx.fillRect(0, 0, W, H);
             ctx.globalAlpha = 1;
           }
@@ -436,6 +440,9 @@
       if (typeof opts.onConfirm === "function") {
         opts.onConfirm(pick.lat, pick.lon);
       }
+      if (root.Motion) {
+        root.Motion.playWorkbenchReveal();
+      }
       setTimeout(function () {
         wrap.style.display = "none";
       }, 740);
@@ -451,14 +458,18 @@
       wrap.style.display = "";
       void wrap.offsetWidth;
       wrap.classList.remove("is-done");
-      picker.classList.add("is-active");
       canvas.classList.add("is-pickable");
       skipBtn.textContent = "直接进入诊断工作台 ›";
       resize();
+      if (root.Motion) {
+        root.Motion.playGlobePicker(picker);
+        root.Motion.playGlobeEntrance();
+      } else {
+        picker.classList.add("is-active");
+      }
       requestAnimationFrame(frame);
     }
 
-    // Populate preset buttons from namespace
     if (presetWrap && root.PRESETS) {
       presetWrap.innerHTML = "";
       root.PRESETS.forEach(function (p) {
@@ -526,6 +537,9 @@
     skipBtn.addEventListener("click", endIntro);
 
     setPick(TARGET.lat, TARGET.lon, true);
+    if (root.Motion) {
+      root.Motion.playGlobeEntrance();
+    }
     requestAnimationFrame(frame);
 
     return { reopen: reopen, setPick: setPick };

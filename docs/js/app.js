@@ -6,12 +6,29 @@
   function showToast(msg) {
     var toast = document.getElementById("toast");
     if (!toast) return;
+    if (root.Motion) {
+      root.Motion.showToast(toast, msg);
+      return;
+    }
     toast.textContent = msg;
-    toast.classList.add("is-show");
+    toast.style.opacity = "1";
+    toast.style.visibility = "visible";
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(function () {
-      toast.classList.remove("is-show");
+      toast.style.opacity = "0";
+      toast.style.visibility = "hidden";
     }, 2800);
+  }
+
+  function updateKpiDisplay(id, targetVal, formatter, animate) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (animate && root.Motion && Number.isFinite(targetVal)) {
+      root.Motion.tweenNumber(el, targetVal, formatter);
+    } else {
+      el._motionNum = targetVal;
+      el.textContent = formatter(targetVal);
+    }
   }
 
   function bootstrap() {
@@ -50,20 +67,24 @@
 
     document.documentElement.setAttribute("data-theme", state.theme);
     var themeBtn = document.getElementById("themeToggleBtn");
-    if (themeBtn) themeBtn.textContent = state.theme === "dark" ? "浅色制图" : "深色模式";
+    var themeLabel = document.getElementById("themeToggleLabel");
+    if (themeLabel) themeLabel.textContent = state.theme === "dark" ? "浅色制图" : "深色模式";
 
-    // Build Layer List
+    // Build Layer List with ramp preview swatches
     var layerListEl = document.getElementById("layerList");
     var layerOrder = ["obs", "pred", "err", "zone", "si", "risk", "dem"];
     layerListEl.innerHTML = "";
     layerOrder.forEach(function (key) {
       var meta = root.LAYERS[key];
+      var swatchBg = meta.cmap === "zone"
+        ? "linear-gradient(135deg,#D95F02 0%,#2563A6 50%,#1A7459 100%)"
+        : root.Colormaps.getRampCssGradient(meta.cmap);
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "layer-btn" + (key === state.activeLayer ? " is-active" : "");
       btn.dataset.layer = key;
       btn.innerHTML =
-        '<span class="layer-btn-main"><span class="layer-swatch" style="background:' + meta.swatch + '"></span>' +
+        '<span class="layer-btn-main"><span class="layer-swatch" style="background:' + swatchBg + '"></span>' +
         '<span class="layer-name">' + meta.shortTitle + "</span></span>" +
         '<span class="layer-unit mono">' + meta.unit + "</span>";
       btn.addEventListener("click", function () {
@@ -75,6 +96,9 @@
         var tv = document.getElementById("thresholdValInput");
         if (tv) tv.value = String(state.thresholdValue);
         refreshAll();
+        if (root.Motion) {
+          root.Motion.pulseElement(document.getElementById("mapPillLayer"));
+        }
       });
       layerListEl.appendChild(btn);
     });
@@ -86,15 +110,15 @@
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip-btn";
+      chip.dataset.presetId = p.id;
       chip.textContent = p.short;
       chip.title = p.note;
       chip.addEventListener("click", function () {
-        selectCoordinates(p.lat, p.lon, p.name);
+        selectCoordinates(p.lat, p.lon, p.name, p.id);
       });
       stationChipsEl.appendChild(chip);
     });
 
-    // Populate Zone Filter Select
     var zoneSelect = document.getElementById("zoneFilterSelect");
     Object.keys(root.ZONES).forEach(function (k) {
       var z = root.ZONES[k];
@@ -110,7 +134,10 @@
       dataset: dataset,
       onSelectCell: function (idx, cell) {
         state.selectedIndex = idx;
-        refreshPixelAndSim();
+        refreshPixelAndSim(true);
+        if (root.Motion) {
+          root.Motion.pulseElement(document.getElementById("pixelDiagCard"));
+        }
         setStatus("已定位网格 (" + cell[1].toFixed(2) + "°N, " + cell[0].toFixed(2) + "°E)");
       }
     });
@@ -175,23 +202,25 @@
         "<span>" + root.Colormaps.formatValue(state.activeLayer, rng[1]) + "</span>";
     }
 
-    function refreshPixelAndSim() {
+    function refreshPixelAndSim(animateNumbers) {
       var cell = dataset.cells[state.selectedIndex] || dataset.cells[0];
       if (!cell) return;
 
       document.getElementById("pixelCoordBadge").textContent = cell[1].toFixed(2) + "°N, " + cell[0].toFixed(2) + "°E";
-      document.getElementById("kpiObs").textContent = cell[2].toFixed(1);
-      document.getElementById("kpiPred").textContent = cell[3].toFixed(1);
-      document.getElementById("kpiErr").textContent = (cell[4] >= 0 ? "+" : "") + cell[4].toFixed(1);
+
+      updateKpiDisplay("kpiObs", cell[2], function (v) { return v.toFixed(1); }, animateNumbers);
+      updateKpiDisplay("kpiPred", cell[3], function (v) { return v.toFixed(1); }, animateNumbers);
+      updateKpiDisplay("kpiErr", cell[4], function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1); }, animateNumbers);
 
       var siEl = document.getElementById("kpiSi");
       var siSub = document.getElementById("kpiSiSub");
       if (cell[11] !== null) {
-        siEl.textContent = cell[11].toFixed(4);
+        updateKpiDisplay("kpiSi", cell[11], function (v) { return v.toFixed(4); }, animateNumbers);
         siEl.style.color = cell[11] < 0 ? "var(--drought)" : "var(--accent)";
         siSub.textContent = cell[11] < 0 ? "协同放大 (SI<0)" : "非协同/缓冲 (SI≥0)";
       } else {
         siEl.textContent = "—";
+        siEl.style.color = "";
         siSub.textContent = "边界外无SI值";
       }
 
@@ -205,7 +234,6 @@
 
       root.Charts.drawShapChart(document.getElementById("shapChartCanvas"), cell, state.theme);
 
-      // Phase-Space Evaluation
       var simEval = root.Engine.evaluatePhaseSpace(
         state.vpd,
         state.prec5,
@@ -223,13 +251,12 @@
       badgeEl.textContent = "复合风险 " + simEval.riskScore + "/100";
       badgeEl.className = "pill pill-" + simEval.badgeTone;
 
-      document.getElementById("diagTtr").textContent = simEval.estimatedTtR.toFixed(2) + " 月";
+      updateKpiDisplay("diagTtr", simEval.estimatedTtR, function (v) { return v.toFixed(2) + " 月"; }, animateNumbers);
       document.getElementById("diagDvpd").textContent = (simEval.dVpd >= 0 ? "+" : "") + simEval.dVpd.toFixed(2) + " kPa";
       document.getElementById("diagDprec").textContent = (simEval.dPrec5 >= 0 ? "+" : "") + simEval.dPrec5 + " mm";
       document.getElementById("diagAdvice").textContent = simEval.advice;
 
-      var phaseHandle = root.Charts.drawPhaseSpace(document.getElementById("phaseChartCanvas"), simEval, state.theme);
-      bootstrap._phaseHandle = phaseHandle;
+      bootstrap._phaseHandle = root.Charts.drawPhaseSpace(document.getElementById("phaseChartCanvas"), simEval, state.theme);
       bootstrap._lastSimEval = simEval;
     }
 
@@ -247,7 +274,6 @@
         rows = rows.filter(function (r) { return r.year >= 2018; });
       }
 
-      // Summary over visible slice
       var defCnt = 0;
       var curStreak = 0;
       var maxStreak = 0;
@@ -301,7 +327,7 @@
       );
     }
 
-    function refreshAll() {
+    function refreshAll(animateNumbers) {
       document.querySelectorAll(".layer-btn").forEach(function (b) {
         b.classList.toggle("is-active", b.dataset.layer === state.activeLayer);
       });
@@ -348,15 +374,21 @@
       });
 
       updateLegend();
-      refreshPixelAndSim();
+      refreshPixelAndSim(Boolean(animateNumbers));
       refreshTimeline();
     }
 
-    function selectCoordinates(lat, lon, label) {
+    function selectCoordinates(lat, lon, label, presetId) {
       var hit = root.Engine.findNearestCell(dataset.cells, lon, lat);
+      document.querySelectorAll("#stationChips .chip-btn").forEach(function (btn) {
+        btn.classList.toggle("is-active", Boolean(presetId && btn.dataset.presetId === presetId));
+      });
       if (hit.cell) {
         state.selectedIndex = hit.index;
-        refreshAll();
+        refreshAll(true);
+        if (root.Motion) {
+          root.Motion.pulseElement(document.getElementById("pixelDiagCard"));
+        }
         var note = hit.insideBasin
           ? "已定位至 " + (label || "选定位置") + "（匹配网格 " + hit.cell[1].toFixed(2) + "°N, " + hit.cell[0].toFixed(2) + "°E）"
           : "坐标位于流域外（最近边界网格距离 " + hit.distKm + " km），已自动吸附至最近流域像元";
@@ -365,7 +397,6 @@
       }
     }
 
-    // Globe Intro
     var globeCtrl = root.initGlobeIntro({
       bounds: dataset.meta.bounds,
       onConfirm: function (lat, lon) {
@@ -430,7 +461,6 @@
       showToast("已重置空间筛选条件");
     });
 
-    // Map Zoom Controls
     document.getElementById("zoomInBtn").addEventListener("click", function () { mapCtrl.zoomBy(1.25); });
     document.getElementById("zoomOutBtn").addEventListener("click", function () { mapCtrl.zoomBy(0.8); });
     document.getElementById("zoomResetBtn").addEventListener("click", function () { mapCtrl.resetView(); });
@@ -440,11 +470,11 @@
     var precSlider = document.getElementById("precSlider");
     vpdSlider.addEventListener("input", function (e) {
       state.vpd = Number(e.target.value);
-      refreshPixelAndSim();
+      refreshPixelAndSim(false);
     });
     precSlider.addEventListener("input", function (e) {
       state.prec5 = Number(e.target.value);
-      refreshPixelAndSim();
+      refreshPixelAndSim(false);
     });
 
     document.getElementById("applyDefaultThreshBtn").addEventListener("click", function () {
@@ -452,7 +482,10 @@
       state.prec5 = 195;
       vpdSlider.value = "0.96";
       precSlider.value = "195";
-      refreshPixelAndSim();
+      refreshPixelAndSim(true);
+      if (root.Motion) {
+        root.Motion.pulseElement(document.getElementById("diagnosisBox"));
+      }
     });
 
     var phaseCanvas = document.getElementById("phaseChartCanvas");
@@ -464,7 +497,7 @@
       state.prec5 = Math.max(40, Math.min(460, pt.prec5));
       vpdSlider.value = String(state.vpd);
       precSlider.value = String(state.prec5);
-      refreshPixelAndSim();
+      refreshPixelAndSim(false);
     }
     phaseCanvas.addEventListener("mousedown", function (e) {
       phaseDragging = true;
@@ -488,7 +521,7 @@
       if (Number.isFinite(v) && v >= 20 && v <= 600) {
         state.precThresh = v;
         refreshTimeline();
-        refreshPixelAndSim();
+        refreshPixelAndSim(false);
       }
     });
 
@@ -529,8 +562,8 @@
       state.theme = state.theme === "light" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", state.theme);
       localStorage.setItem("huai_ecohydro_theme", state.theme);
-      themeBtn.textContent = state.theme === "dark" ? "浅色制图" : "深色模式";
-      refreshAll();
+      if (themeLabel) themeLabel.textContent = state.theme === "dark" ? "浅色制图" : "深色模式";
+      refreshAll(false);
     });
 
     document.getElementById("exportPngBtn").addEventListener("click", function () {
@@ -565,14 +598,17 @@
       showToast("综合生态水文诊断报告 HTML 已生成并下载");
     });
 
-    // Modals
+    // Modals with GSAP transitions
     function openModal(id) {
       var el = document.getElementById(id);
-      if (el) el.classList.add("is-open");
+      if (!el) return;
+      if (root.Motion) root.Motion.openModal(el);
+      else el.classList.add("is-open");
     }
     function closeModals() {
-      document.querySelectorAll(".modal-backdrop").forEach(function (m) {
-        m.classList.remove("is-open");
+      document.querySelectorAll(".modal-backdrop.is-open").forEach(function (m) {
+        if (root.Motion) root.Motion.closeModal(m);
+        else m.classList.remove("is-open");
       });
     }
 
@@ -598,7 +634,7 @@
         var text = await file.text();
         state.customLayer = root.Engine.parseCustomSpatialCsv(text, file.name);
         if (state.activeLayer === "dem") state.activeLayer = "si";
-        refreshAll();
+        refreshAll(false);
         showToast("已导入自定义空间图层：" + file.name + " (" + state.customLayer.points.length + " 点)");
         closeModals();
       } catch (err) {
@@ -609,7 +645,7 @@
     document.getElementById("clearSpatialBtn").addEventListener("click", function () {
       state.customLayer = null;
       document.getElementById("customSpatialInput").value = "";
-      refreshAll();
+      refreshAll(false);
       showToast("已清除自定义空间叠加层");
     });
 
@@ -620,7 +656,7 @@
         var text = await file.text();
         state.demData = root.Engine.parseAscDem(text, file.name);
         state.activeLayer = "dem";
-        refreshAll();
+        refreshAll(false);
         showToast("已载入自定义 DEM：" + state.demData.ncols + "×" + state.demData.nrows);
         closeModals();
       } catch (err) {
@@ -631,7 +667,7 @@
     document.getElementById("resetDemBtn").addEventListener("click", function () {
       state.demData = null;
       document.getElementById("customDemInput").value = "";
-      refreshAll();
+      refreshAll(false);
       showToast("已恢复默认王家坝 90m DEM 地形预览");
     });
 
@@ -661,10 +697,9 @@
       showToast("已恢复淮河流域 2001–2024 默认气象序列");
     });
 
-    // Initial Selection near Wangjiaba
     var initHit = root.Engine.findNearestCell(dataset.cells, 115.62, 32.42);
     state.selectedIndex = initHit.index >= 0 ? initHit.index : 0;
-    refreshAll();
+    refreshAll(false);
   }
 
   global.addEventListener("DOMContentLoaded", bootstrap);

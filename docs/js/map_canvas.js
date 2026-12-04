@@ -3,32 +3,57 @@
 
   var root = global.HuaiEcoHydro = global.HuaiEcoHydro || {};
 
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    var radius = Math.min(r || 0, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(x, y, w, h, radius);
+      return;
+    }
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
   function getThemeColors(theme) {
     if (theme === "dark") {
       return {
-        bg: "#101716",
+        bg: "#0F1716",
         grid: "rgba(230, 240, 236, 0.08)",
-        axis: "#8CA19A",
+        axis: "#8BA199",
         text: "#E6F0EC",
-        muted: "#8CA19A",
+        muted: "#8BA199",
         hotspotStroke: "#FF8970",
         selectStroke: "#F0B84C",
+        selectGlow: "rgba(240, 184, 76, 0.35)",
         stationFill: "#FFFFFF",
-        stationStroke: "#151E1D",
-        badgeBg: "rgba(21, 30, 29, 0.85)"
+        stationStroke: "#131D1B",
+        badgeBg: "rgba(19, 29, 27, 0.90)",
+        badgeBorder: "rgba(140, 161, 154, 0.25)",
+        basinShadow: "rgba(0, 0, 0, 0.42)"
       };
     }
     return {
       bg: "#F6F5F0",
-      grid: "rgba(23, 39, 34, 0.09)",
-      axis: "#566A62",
-      text: "#172722",
-      muted: "#566A62",
+      grid: "rgba(22, 38, 33, 0.085)",
+      axis: "#53675F",
+      text: "#162621",
+      muted: "#53675F",
       hotspotStroke: "#A82E1B",
-      selectStroke: "#172722",
-      stationFill: "#172722",
+      selectStroke: "#162621",
+      selectGlow: "rgba(21, 107, 82, 0.28)",
+      stationFill: "#162621",
       stationStroke: "#FFFFFF",
-      badgeBg: "rgba(255, 255, 255, 0.88)"
+      badgeBg: "rgba(255, 255, 255, 0.92)",
+      badgeBorder: "rgba(22, 38, 33, 0.14)",
+      basinShadow: "rgba(18, 34, 28, 0.12)"
     };
   }
 
@@ -38,6 +63,10 @@
     var dataset = options.dataset;
     var onSelectCell = options.onSelectCell || function () {};
     var ctx = canvas.getContext("2d");
+
+    var tooltipFollower = root.Motion
+      ? root.Motion.createTooltipFollower(tooltip)
+      : { show: function () {}, hide: function () {} };
 
     var bounds = dataset.meta.bounds;
     var midLat = (bounds.minLat + bounds.maxLat) * 0.5;
@@ -58,9 +87,7 @@
 
     var view = { zoom: 1, panX: 0, panY: 0 };
     var drag = { active: false, moved: false, startX: 0, startY: 0, basePanX: 0, basePanY: 0 };
-    var hoverCellIdx = -1;
 
-    // Default WJB DEM preview image
     var defaultDemImg = new Image();
     var defaultDemReady = false;
     defaultDemImg.onload = function () {
@@ -158,13 +185,12 @@
       var barPx = targetKm * pxPerKm;
 
       var x0 = 18;
-      var y0 = h - 20;
+      var y0 = h - 18;
       c.save();
       c.fillStyle = colors.badgeBg;
-      c.strokeStyle = colors.grid;
+      c.strokeStyle = colors.badgeBorder;
       c.lineWidth = 1;
-      c.beginPath();
-      c.roundRect(x0 - 8, y0 - 20, barPx + 42, 28, 6);
+      drawRoundedRect(c, x0 - 8, y0 - 20, barPx + 44, 28, 6);
       c.fill();
       c.stroke();
 
@@ -183,14 +209,13 @@
       c.font = "600 11px Consolas, monospace";
       c.fillText(targetKm + " km", x0 + barPx + 6, y0 - 3);
 
-      // North arrow top-right
       var nx = w - 28;
       var ny = 30;
       c.fillStyle = colors.badgeBg;
       c.beginPath();
       c.arc(nx, ny, 15, 0, Math.PI * 2);
       c.fill();
-      c.strokeStyle = colors.grid;
+      c.strokeStyle = colors.badgeBorder;
       c.lineWidth = 1;
       c.stroke();
 
@@ -216,7 +241,6 @@
 
       var proj = getProjection(w, h);
 
-      // Graticule
       if (state.showGraticule) {
         c.save();
         c.strokeStyle = colors.grid;
@@ -253,7 +277,6 @@
         c.restore();
       }
 
-      // DEM Mode
       if (state.activeLayer === "dem") {
         var imgSource = state.demCanvas || (defaultDemReady ? defaultDemImg : null);
         if (imgSource) {
@@ -267,11 +290,11 @@
           var dy = (h - dh) * 0.5 + view.panY;
 
           c.save();
-          c.shadowColor = "rgba(0,0,0,0.18)";
-          c.shadowBlur = 18;
+          c.shadowColor = "rgba(0,0,0,0.20)";
+          c.shadowBlur = 20;
           c.drawImage(imgSource, dx, dy, dw, dh);
           c.shadowBlur = 0;
-          c.strokeStyle = colors.grid;
+          c.strokeStyle = colors.badgeBorder;
           c.lineWidth = 1.2;
           c.strokeRect(dx, dy, dw, dh);
           c.restore();
@@ -280,13 +303,23 @@
         return;
       }
 
-      // Spatial Basin Grid Cells
       var cells = dataset.cells;
       var cellDeg = dataset.meta.cellDeg || 0.08;
       var cw = Math.max(2.2, cellDeg * cosLat * proj.pxPerDeg + 0.85);
       var ch = Math.max(2.2, cellDeg * proj.pxPerDeg + 0.85);
       var range = getMetricRange(state.activeLayer);
       var metricIdx = root.COL_INDEX[state.activeLayer];
+
+      // Cartographic figure-ground halo underneath basin cells
+      c.save();
+      c.fillStyle = colors.basinShadow;
+      for (var s0 = 0; s0 < cells.length; s0 += 2) {
+        var sc = cells[s0];
+        var spt0 = proj.toScreen(sc[0], sc[1]);
+        if (spt0[0] < -cw || spt0[0] > w + cw || spt0[1] < -ch || spt0[1] > h + ch) continue;
+        c.fillRect(spt0[0] - cw * 0.5 + 2, spt0[1] - ch * 0.5 + 3, cw * 1.15, ch * 1.15);
+      }
+      c.restore();
 
       var hotspotCoords = [];
       for (var i = 0; i < cells.length; i += 1) {
@@ -316,7 +349,6 @@
         c.restore();
       }
 
-      // Custom Spatial CSV Overlay
       if (state.customLayer && state.customLayer.points.length) {
         var cl = state.customLayer;
         var ptR = Math.max(3, Math.min(7, cw * 0.6));
@@ -329,13 +361,12 @@
           c.beginPath();
           c.arc(sp[0], sp[1], ptR, 0, Math.PI * 2);
           c.fill();
-          c.strokeStyle = "rgba(255,255,255,0.75)";
-          c.lineWidth = 0.8;
+          c.strokeStyle = "rgba(255,255,255,0.82)";
+          c.lineWidth = 0.9;
           c.stroke();
         }
       }
 
-      // Preset Landmark Stations
       if (state.showStations && root.PRESETS) {
         c.save();
         c.font = "600 11px 'Microsoft YaHei', sans-serif";
@@ -350,28 +381,38 @@
           c.fill();
           c.stroke();
 
-          var tw = c.measureText(st.short).width + 10;
+          var tw = c.measureText(st.short).width + 12;
           c.fillStyle = colors.badgeBg;
-          c.fillRect(spt[0] + 7, spt[1] - 10, tw, 17);
+          c.strokeStyle = colors.badgeBorder;
+          c.lineWidth = 0.9;
+          drawRoundedRect(c, spt[0] + 7, spt[1] - 10, tw, 18, 9);
+          c.fill();
+          c.stroke();
           c.fillStyle = colors.text;
-          c.fillText(st.short, spt[0] + 12, spt[1] + 2);
+          c.fillText(st.short, spt[0] + 13, spt[1] + 3);
         }
         c.restore();
       }
 
-      // Selected Cell Crosshair
       if (state.selectedIndex >= 0 && cells[state.selectedIndex]) {
         var sel = cells[state.selectedIndex];
         var selPt = proj.toScreen(sel[0], sel[1]);
+        var ringR = Math.max(7.5, cw * 0.95);
         c.save();
+        c.strokeStyle = colors.selectGlow;
+        c.lineWidth = 5;
+        c.beginPath();
+        c.arc(selPt[0], selPt[1], ringR + 3.5, 0, Math.PI * 2);
+        c.stroke();
+
         c.strokeStyle = colors.selectStroke;
         c.lineWidth = 2;
         c.beginPath();
-        c.arc(selPt[0], selPt[1], Math.max(7, cw * 0.95), 0, Math.PI * 2);
+        c.arc(selPt[0], selPt[1], ringR, 0, Math.PI * 2);
         c.stroke();
 
         c.strokeStyle = "#F0B84C";
-        c.lineWidth = 1.5;
+        c.lineWidth = 1.6;
         c.beginPath();
         c.moveTo(selPt[0] - 13, selPt[1]); c.lineTo(selPt[0] - 5, selPt[1]);
         c.moveTo(selPt[0] + 5, selPt[1]); c.lineTo(selPt[0] + 13, selPt[1]);
@@ -400,7 +441,7 @@
 
     function updateTooltip(clientX, clientY) {
       if (!tooltip || state.activeLayer === "dem") {
-        if (tooltip) tooltip.classList.remove("is-visible");
+        tooltipFollower.hide();
         return;
       }
       var rect = canvas.getBoundingClientRect();
@@ -410,12 +451,10 @@
       var geo = proj.toGeo(sx, sy);
       var hit = root.Engine.findNearestCell(dataset.cells, geo[0], geo[1]);
       if (!hit.cell || hit.distKm > 18) {
-        hoverCellIdx = -1;
-        tooltip.classList.remove("is-visible");
+        tooltipFollower.hide();
         return;
       }
 
-      hoverCellIdx = hit.index;
       var c = hit.cell;
       var layerMeta = root.LAYERS[state.activeLayer];
       var valStr = root.Colormaps.formatValue(state.activeLayer, c[root.COL_INDEX[state.activeLayer]]);
@@ -424,17 +463,15 @@
       var riskText = c[12] !== null ? (c[12] * 100).toFixed(1) + "%" : "—";
 
       tooltip.innerHTML =
-        "<strong>" + c[1].toFixed(2) + "°N, " + c[0].toFixed(2) + "°E</strong>" +
+        "<strong class='mono'>" + c[1].toFixed(2) + "°N, " + c[0].toFixed(2) + "°E</strong>" +
         '<div class="map-tooltip-row"><span>' + layerMeta.shortTitle + '</span><b class="mono">' + valStr + "</b></div>" +
         '<div class="map-tooltip-row"><span>主导分区</span><span>' + (zoneInfo ? zoneInfo.short : "—") + "</span></div>" +
         '<div class="map-tooltip-row"><span>协同指数 SI</span><span class="mono">' + siText + "</span></div>" +
         '<div class="map-tooltip-row"><span>VPD 风险</span><span class="mono">' + riskText + "</span></div>";
 
-      var tx = Math.min(rect.width - 205, sx + 14);
-      var ty = Math.max(8, Math.min(rect.height - 110, sy + 14));
-      tooltip.style.left = tx + "px";
-      tooltip.style.top = ty + "px";
-      tooltip.classList.add("is-visible");
+      var tx = Math.min(rect.width - 210, sx + 14);
+      var ty = Math.max(8, Math.min(rect.height - 118, sy + 14));
+      tooltipFollower.show(tx, ty);
     }
 
     canvas.addEventListener("mousedown", function (e) {
@@ -445,6 +482,7 @@
       drag.basePanX = view.panX;
       drag.basePanY = view.panY;
       canvas.classList.add("is-dragging");
+      tooltipFollower.hide();
     });
 
     global.addEventListener("mousemove", function (e) {
@@ -470,7 +508,7 @@
     });
 
     canvas.addEventListener("mouseleave", function () {
-      if (tooltip) tooltip.classList.remove("is-visible");
+      tooltipFollower.hide();
     });
 
     canvas.addEventListener("click", function (e) {
@@ -504,10 +542,9 @@
       var octx = off.getContext("2d");
       var colors = getThemeColors(state.theme);
 
-      octx.fillStyle = state.theme === "dark" ? "#151E1D" : "#FFFFFF";
+      octx.fillStyle = state.theme === "dark" ? "#131D1B" : "#FFFFFF";
       octx.fillRect(0, 0, ew, eh);
 
-      // Header strip
       octx.fillStyle = colors.text;
       octx.font = "700 20px 'Microsoft YaHei', sans-serif";
       octx.fillText(title || root.SOFTWARE_NAME, 28, 36);
@@ -515,7 +552,6 @@
       octx.font = "13px 'Microsoft YaHei', sans-serif";
       octx.fillText(subtitle || "", 28, 60);
 
-      // Map area
       octx.save();
       octx.translate(24, 78);
       octx.beginPath();
@@ -524,7 +560,7 @@
       drawIntoContext(octx, ew - 48, eh - 108);
       octx.restore();
 
-      octx.strokeStyle = colors.grid;
+      octx.strokeStyle = colors.badgeBorder;
       octx.strokeRect(24, 78, ew - 48, eh - 108);
 
       octx.fillStyle = colors.muted;

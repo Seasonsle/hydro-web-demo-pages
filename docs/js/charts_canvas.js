@@ -3,32 +3,57 @@
 
   var root = global.HuaiEcoHydro = global.HuaiEcoHydro || {};
 
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    var radius = Math.min(r || 0, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(x, y, w, h, radius);
+      return;
+    }
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
   function palette(theme) {
     if (theme === "dark") {
       return {
-        bg: "#111918",
+        bg: "#101918",
         grid: "rgba(230, 240, 236, 0.08)",
-        axis: "#8CA19A",
+        spine: "rgba(189, 208, 201, 0.35)",
+        axis: "#8BA199",
         text: "#E6F0EC",
-        muted: "#8CA19A",
-        pos: "#38C998",
-        neg: "#F07358",
-        hydro: "#58B8F0",
+        muted: "#8BA199",
+        pos: "#3BD4A1",
+        posSoft: "rgba(59, 212, 161, 0.24)",
+        neg: "#F2765B",
+        hydro: "#5ABEF2",
         amber: "#F0B84C",
-        cardBg: "rgba(21, 30, 29, 0.94)"
+        cardBg: "rgba(19, 29, 27, 0.95)",
+        cardBorder: "rgba(140, 161, 154, 0.26)"
       };
     }
     return {
-      bg: "#FAF9F5",
-      grid: "rgba(23, 39, 34, 0.08)",
-      axis: "#566A62",
-      text: "#172722",
-      muted: "#566A62",
-      pos: "#1A7459",
-      neg: "#C75137",
-      hydro: "#2563A6",
-      amber: "#C98A1C",
-      cardBg: "rgba(255, 255, 255, 0.94)"
+      bg: "#FAF9F4",
+      grid: "rgba(22, 38, 33, 0.08)",
+      spine: "rgba(22, 38, 33, 0.30)",
+      axis: "#53675F",
+      text: "#162621",
+      muted: "#53675F",
+      pos: "#156B52",
+      posSoft: "rgba(21, 107, 82, 0.20)",
+      neg: "#C44931",
+      hydro: "#235D9F",
+      amber: "#C58319",
+      cardBg: "rgba(255, 255, 255, 0.96)",
+      cardBorder: "rgba(22, 38, 33, 0.16)"
     };
   }
 
@@ -70,45 +95,59 @@
       return Math.abs(b.val) - Math.abs(a.val);
     });
 
-    var maxAbs = Math.max(0.005, Math.max.apply(null, items.map(function (it) { return Math.abs(it.val); })) * 1.18);
-    var padL = 86;
-    var padR = 54;
-    var padT = 16;
-    var padB = 14;
+    var maxAbs = Math.max(0.005, Math.max.apply(null, items.map(function (it) { return Math.abs(it.val); })) * 1.24);
+    var padL = 94;
+    var padR = 56;
+    var padT = 12;
+    var padB = 18;
     var plotW = w - padL - padR;
     var zeroX = padL + plotW * 0.5;
     var rowH = (h - padT - padB) / items.length;
 
-    ctx.strokeStyle = c.grid;
+    // Minimalist zero-axis spine
+    ctx.strokeStyle = c.spine;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(zeroX, padT - 4);
+    ctx.moveTo(zeroX, padT - 2);
     ctx.lineTo(zeroX, h - padB);
     ctx.stroke();
 
-    ctx.font = "11.5px 'Microsoft YaHei', sans-serif";
+    ctx.fillStyle = c.axis;
+    ctx.font = "10px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("0", zeroX, h - 5);
+
     for (var i = 0; i < items.length; i += 1) {
       var it = items[i];
       var cy = padT + i * rowH + rowH * 0.5;
       var barH = Math.min(16, rowH * 0.56);
-      var barW = (Math.abs(it.val) / maxAbs) * (plotW * 0.48);
+      var barW = Math.max(2, (Math.abs(it.val) / maxAbs) * (plotW * 0.48));
 
-      ctx.fillStyle = c.muted;
+      // Dominant factor subtle dot indicator
+      if (i === 0) {
+        ctx.fillStyle = c.amber;
+        ctx.beginPath();
+        ctx.arc(8, cy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = i === 0 ? c.text : c.muted;
+      ctx.font = (i === 0 ? "700 " : "") + "11px 'Microsoft YaHei', sans-serif";
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
       ctx.fillText(it.label, padL - 8, cy);
 
       ctx.fillStyle = it.val >= 0 ? c.pos : c.neg;
       var bx = it.val >= 0 ? zeroX : zeroX - barW;
-      ctx.fillRect(bx, cy - barH * 0.5, Math.max(1.5, barW), barH);
+      drawRoundedRect(ctx, bx, cy - barH * 0.5, barW, barH, 3);
+      ctx.fill();
 
       ctx.fillStyle = c.text;
       ctx.font = "10.5px Consolas, monospace";
       ctx.textAlign = it.val >= 0 ? "left" : "right";
-      var tx = it.val >= 0 ? zeroX + barW + 5 : zeroX - barW - 5;
+      var tx = it.val >= 0 ? zeroX + barW + 6 : zeroX - barW - 6;
       var sign = it.val >= 0 ? "+" : "";
       ctx.fillText(sign + it.val.toFixed(4), tx, cy);
-      ctx.font = "11.5px 'Microsoft YaHei', sans-serif";
     }
   }
 
@@ -124,7 +163,7 @@
     ctx.fillStyle = c.bg;
     ctx.fillRect(0, 0, w, h);
 
-    var pad = { l: 46, r: 16, t: 18, b: 32 };
+    var pad = { l: 46, r: 16, t: 16, b: 32 };
     var pw = w - pad.l - pad.r;
     var ph = h - pad.t - pad.b;
 
@@ -143,17 +182,21 @@
     var tx = xOf(pt);
     var ty = yOf(vt);
 
-    // Quadrant fills (Q1 bottom-right, Q2 top-right, Q3 bottom-left, Q4 top-left)
-    ctx.fillStyle = theme === "dark" ? "rgba(56, 201, 152, 0.08)" : "rgba(26, 116, 89, 0.08)";
+    // Quadrant fills
+    ctx.fillStyle = theme === "dark" ? "rgba(59, 212, 161, 0.08)" : "rgba(21, 107, 82, 0.07)";
     ctx.fillRect(tx, ty, pad.l + pw - tx, pad.t + ph - ty);
 
-    ctx.fillStyle = theme === "dark" ? "rgba(88, 184, 240, 0.08)" : "rgba(37, 99, 166, 0.08)";
+    ctx.fillStyle = theme === "dark" ? "rgba(90, 190, 242, 0.08)" : "rgba(35, 93, 159, 0.07)";
     ctx.fillRect(tx, pad.t, pad.l + pw - tx, ty - pad.t);
 
-    ctx.fillStyle = theme === "dark" ? "rgba(240, 184, 76, 0.09)" : "rgba(201, 138, 28, 0.09)";
+    ctx.fillStyle = theme === "dark" ? "rgba(240, 184, 76, 0.09)" : "rgba(197, 131, 25, 0.08)";
     ctx.fillRect(pad.l, ty, tx - pad.l, pad.t + ph - ty);
 
-    ctx.fillStyle = theme === "dark" ? "rgba(240, 115, 88, 0.16)" : "rgba(199, 81, 55, 0.14)";
+    // Subtle radial danger glow in Q4
+    var q4Glow = ctx.createRadialGradient(pad.l + 10, pad.t + 10, 6, tx, ty, Math.max(tx - pad.l, ty - pad.t) * 1.15);
+    q4Glow.addColorStop(0, theme === "dark" ? "rgba(242, 118, 91, 0.28)" : "rgba(196, 73, 49, 0.24)");
+    q4Glow.addColorStop(1, theme === "dark" ? "rgba(242, 118, 91, 0.07)" : "rgba(196, 73, 49, 0.06)");
+    ctx.fillStyle = q4Glow;
     ctx.fillRect(pad.l, pad.t, tx - pad.l, ty - pad.t);
 
     // Threshold lines
@@ -167,15 +210,21 @@
     ctx.stroke();
     ctx.restore();
 
-    // Border & ticks
-    ctx.strokeStyle = c.grid;
-    ctx.strokeRect(pad.l, pad.t, pw, ph);
+    // Minimalist Nature spines: left + bottom only
+    ctx.strokeStyle = c.spine;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
 
+    // Direct quadrant labels
     ctx.fillStyle = c.muted;
-    ctx.font = "10px 'Microsoft YaHei', sans-serif";
+    ctx.font = "600 10px 'Microsoft YaHei', sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("Q4 协同放大高危", pad.l + 6, pad.t + 14);
-    ctx.fillText("Q3 慢性水分亏缺", pad.l + 6, pad.t + ph - 8);
+    ctx.fillText("Q4 协同放大高危", pad.l + 7, pad.t + 14);
+    ctx.fillText("Q3 慢性水分亏缺", pad.l + 7, pad.t + ph - 8);
     ctx.textAlign = "right";
     ctx.fillText("Q2 水文记忆缓冲", pad.l + pw - 6, pad.t + 14);
     ctx.fillText("Q1 稳定水热", pad.l + pw - 6, pad.t + ph - 8);
@@ -185,15 +234,13 @@
     ctx.font = "10px Consolas, monospace";
     ctx.textAlign = "center";
     [100, 233, 350, 440].forEach(function (pv) {
-      var x = xOf(pv);
-      ctx.fillText(String(pv), x, pad.t + ph + 13);
+      ctx.fillText(String(pv), xOf(pv), pad.t + ph + 13);
     });
     ctx.fillText("前期5月累积降水 Ante_prec_5 (mm)", pad.l + pw * 0.5, h - 5);
 
     ctx.textAlign = "right";
     [0.4, 0.82, 1.2, 1.5].forEach(function (vv) {
-      var y = yOf(vv);
-      ctx.fillText(vv.toFixed(2), pad.l - 5, y + 3);
+      ctx.fillText(vv.toFixed(2), pad.l - 6, yOf(vv) + 3);
     });
 
     ctx.save();
@@ -203,15 +250,20 @@
     ctx.fillText("VPD (kPa)", 0, 0);
     ctx.restore();
 
-    // Current scenario point
+    // Active coordinate halo & marker
     var px = Math.max(pad.l, Math.min(pad.l + pw, xOf(simState.prec5)));
     var py = Math.max(pad.t, Math.min(pad.t + ph, yOf(simState.vpd)));
 
     ctx.save();
-    ctx.strokeStyle = c.amber;
-    ctx.lineWidth = 1.5;
+    ctx.fillStyle = theme === "dark" ? "rgba(240, 184, 76, 0.22)" : "rgba(197, 131, 25, 0.20)";
     ctx.beginPath();
-    ctx.arc(px, py, 11, 0, Math.PI * 2);
+    ctx.arc(px, py, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = c.amber;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(px, py, 10, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = simState.quadrantId === "Q4" ? c.neg : simState.quadrantId === "Q1" ? c.pos : c.hydro;
@@ -253,7 +305,7 @@
 
     if (!rows || !rows.length) return null;
 
-    var pad = { l: 48, r: 44, t: 22, b: 26 };
+    var pad = { l: 48, r: 44, t: 24, b: 26 };
     var pw = w - pad.l - pad.r;
     var ph = h - pad.t - pad.b;
 
@@ -274,7 +326,7 @@
       return pad.t + ph - ((t + 5) / 36) * ph;
     }
 
-    // Horizontal grid
+    // Sparse horizontal guide lines
     ctx.strokeStyle = c.grid;
     ctx.lineWidth = 1;
     ctx.font = "10px Consolas, monospace";
@@ -292,22 +344,50 @@
 
     // Deficit background bands
     var stepW = pw / rows.length;
-    ctx.fillStyle = theme === "dark" ? "rgba(240, 115, 88, 0.13)" : "rgba(199, 81, 55, 0.11)";
+    ctx.fillStyle = theme === "dark" ? "rgba(242, 118, 91, 0.13)" : "rgba(196, 73, 49, 0.10)";
     for (var i = 0; i < rows.length; i += 1) {
       if (rows[i].deficit) {
         ctx.fillRect(pad.l + i * stepW, pad.t, Math.max(1, stepW), ph);
       }
     }
 
-    // Monthly precipitation bars
-    ctx.fillStyle = theme === "dark" ? "rgba(88, 184, 240, 0.36)" : "rgba(37, 99, 166, 0.30)";
-    var barW = Math.max(1, stepW * 0.72);
+    // Soft precipitation bars
+    ctx.fillStyle = theme === "dark" ? "rgba(90, 190, 242, 0.34)" : "rgba(35, 93, 159, 0.26)";
+    var barW = Math.max(1, stepW * 0.70);
     for (var j = 0; j < rows.length; j += 1) {
       var by = yPrec(rows[j].prec);
       ctx.fillRect(xOf(j) - barW * 0.5, by, barW, pad.t + ph - by);
     }
 
-    // Deficit threshold line
+    // Gradient area fill beneath Ante_prec_N curve
+    var areaGrad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+    areaGrad.addColorStop(0, c.posSoft);
+    areaGrad.addColorStop(1, "rgba(21, 107, 82, 0.0)");
+
+    var firstValid = -1;
+    var lastValid = -1;
+    ctx.beginPath();
+    for (var a = 0; a < rows.length; a += 1) {
+      if (rows[a].antePrec === null) continue;
+      var ax0 = xOf(a);
+      var ay0 = yPrec(rows[a].antePrec);
+      if (firstValid < 0) {
+        firstValid = a;
+        ctx.moveTo(ax0, ay0);
+      } else {
+        ctx.lineTo(ax0, ay0);
+      }
+      lastValid = a;
+    }
+    if (firstValid >= 0 && lastValid >= firstValid) {
+      ctx.lineTo(xOf(lastValid), pad.t + ph);
+      ctx.lineTo(xOf(firstValid), pad.t + ph);
+      ctx.closePath();
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+    }
+
+    // Deficit threshold line & callout pill
     var threshY = yPrec(options.precThreshold);
     ctx.save();
     ctx.setLineDash([5, 4]);
@@ -319,12 +399,19 @@
     ctx.stroke();
     ctx.restore();
 
+    var pillY = Math.max(pad.t + 3, threshY - 20);
+    ctx.fillStyle = c.cardBg;
+    ctx.strokeStyle = c.neg;
+    ctx.lineWidth = 0.9;
+    drawRoundedRect(ctx, pad.l + 6, pillY, 114, 16, 8);
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = c.neg;
     ctx.textAlign = "left";
-    ctx.font = "600 10.5px 'Microsoft YaHei', sans-serif";
-    ctx.fillText("亏缺阈值 " + options.precThreshold + " mm", pad.l + 6, Math.max(pad.t + 12, threshY - 5));
+    ctx.font = "600 10px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("亏缺阈值 " + options.precThreshold + " mm", pad.l + 13, pillY + 11.5);
 
-    // Antecedent cumulative precipitation line
+    // Antecedent cumulative precipitation curve
     ctx.strokeStyle = c.pos;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -338,7 +425,7 @@
     }
     ctx.stroke();
 
-    // Temperature secondary curve
+    // Monthly temperature curve
     if (options.showTemp) {
       ctx.strokeStyle = c.amber;
       ctx.lineWidth = 1.3;
@@ -358,6 +445,15 @@
       });
     }
 
+    // Minimalist Nature spines: left + bottom
+    ctx.strokeStyle = c.spine;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
     // Year ticks
     ctx.fillStyle = c.axis;
     ctx.font = "10px Consolas, monospace";
@@ -369,7 +465,7 @@
       }
     }
 
-    // Legend top-right
+    // Direct inline legend top-right
     ctx.textAlign = "right";
     ctx.font = "10.5px 'Microsoft YaHei', sans-serif";
     ctx.fillStyle = c.pos;
@@ -381,7 +477,7 @@
       ctx.fillText("— 月均温(℃)", pad.l + pw - 224, 14);
     }
 
-    // Hover crosshair + callout
+    // Hover crosshair & callout card
     if (typeof hoverIdx === "number" && hoverIdx >= 0 && hoverIdx < rows.length) {
       var hr = rows[hoverIdx];
       var hx = xOf(hoverIdx);
@@ -392,28 +488,34 @@
       ctx.lineTo(hx, pad.t + ph);
       ctx.stroke();
 
-      var boxW = 192;
+      var boxW = 200;
       var boxH = 66;
       var bx = hx + 10 + boxW > w - 10 ? hx - boxW - 10 : hx + 10;
       var by2 = pad.t + 6;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.14)";
+      ctx.shadowBlur = 10;
       ctx.fillStyle = c.cardBg;
-      ctx.strokeStyle = c.grid;
-      ctx.fillRect(bx, by2, boxW, boxH);
-      ctx.strokeRect(bx, by2, boxW, boxH);
+      drawRoundedRect(ctx, bx, by2, boxW, boxH, 6);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = c.cardBorder;
+      ctx.stroke();
 
       ctx.fillStyle = c.text;
       ctx.textAlign = "left";
       ctx.font = "700 11px Consolas, monospace";
-      ctx.fillText(hr.label + (hr.deficit ? "  [亏缺期]" : ""), bx + 8, by2 + 16);
+      ctx.fillText(hr.label + (hr.deficit ? "  [亏缺期]" : ""), bx + 10, by2 + 17);
       ctx.font = "11px 'Microsoft YaHei', sans-serif";
       ctx.fillStyle = c.muted;
-      ctx.fillText("当月降水: " + hr.prec.toFixed(1) + " mm | 均温: " + hr.temp.toFixed(1) + "℃", bx + 8, by2 + 35);
+      ctx.fillText("当月降水: " + hr.prec.toFixed(1) + " mm | 均温: " + hr.temp.toFixed(1) + "℃", bx + 10, by2 + 36);
       ctx.fillStyle = hr.deficit ? c.neg : c.pos;
       ctx.fillText(
         "前期" + options.precWindow + "月累积: " + (hr.antePrec !== null ? hr.antePrec.toFixed(1) + " mm" : "计算窗口不足"),
-        bx + 8,
-        by2 + 53
+        bx + 10,
+        by2 + 54
       );
+      ctx.restore();
     }
 
     return {

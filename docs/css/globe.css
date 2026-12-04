@@ -6,7 +6,7 @@
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: radial-gradient(circle at 46% 48%, #0E222B 0%, #071217 58%, #040A0D 100%);
+  background: radial-gradient(circle at 46% 48%, #0F2630 0%, #071318 58%, #040A0D 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -37,7 +37,7 @@
   position: absolute;
   top: 24px;
   left: 28px;
-  max-width: 520px;
+  max-width: 540px;
   pointer-events: none;
 }
 
@@ -46,10 +46,10 @@
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: #7EEAD0;
-  background: rgba(56, 201, 152, 0.14);
+  background: rgba(59, 212, 161, 0.14);
   border: 1px solid rgba(126, 234, 208, 0.35);
 }
 
@@ -64,7 +64,7 @@
 .globe-banner p {
   margin: 0;
   font-size: 12.5px;
-  color: #9FB7B0;
+  color: #A2BAB2;
 }
 
 .globe-hud {
@@ -81,7 +81,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: #7EEAD0;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
 }
 
 .globe-coords {
@@ -89,29 +89,37 @@
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.12em;
-  color: #B4C9C2;
+  color: #B6CBC4;
 }
 
 .globe-picker {
   position: absolute;
-  top: 50%;
+  top: 0;
+  bottom: 0;
   right: 32px;
-  transform: translateY(-50%);
-  width: 312px;
+  margin-top: auto;
+  margin-bottom: auto;
+  height: fit-content;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  width: 320px;
   padding: 18px;
   border-radius: 14px;
   background: rgba(12, 24, 29, 0.86);
-  border: 1px solid rgba(126, 234, 208, 0.25);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(126, 234, 208, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.52);
   color: #EAF3F0;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 420ms ease;
+  will-change: transform, opacity;
 }
 
 .globe-picker.is-active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -148,8 +156,8 @@
   height: 33px;
   padding: 0 9px;
   border-radius: 7px;
-  border: 1px solid rgba(156, 180, 173, 0.32);
-  background: rgba(6, 13, 16, 0.85);
+  border: 1px solid rgba(156, 180, 173, 0.34);
+  background: rgba(6, 13, 16, 0.88);
   color: #F4FAF8;
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -157,7 +165,7 @@
 
 .globe-picker-row input:focus {
   outline: none;
-  border-color: #4FE0AF;
+  border-color: #53E3B3;
 }
 
 .globe-presets-label {
@@ -177,8 +185,8 @@
   min-height: 30px;
   padding: 0 8px;
   border-radius: 7px;
-  border: 1px solid rgba(156, 180, 173, 0.25);
-  background: rgba(24, 42, 49, 0.82);
+  border: 1px solid rgba(156, 180, 173, 0.26);
+  background: rgba(24, 42, 49, 0.84);
   color: #DCE9E4;
   font-size: 11.5px;
   text-align: left;
@@ -186,13 +194,13 @@
 }
 
 .globe-picker-presets button:hover {
-  border-color: #4FE0AF;
-  background: rgba(34, 62, 70, 0.92);
+  border-color: #53E3B3;
+  background: rgba(34, 62, 70, 0.94);
 }
 
 .globe-picker-presets button.is-on {
-  border-color: #4FE0AF;
-  background: rgba(56, 201, 152, 0.20);
+  border-color: #53E3B3;
+  background: rgba(59, 212, 161, 0.22);
   color: #7EEAD0;
   font-weight: 600;
 }
@@ -213,10 +221,16 @@
   color: #041310;
   font-size: 13px;
   font-weight: 700;
+  box-shadow: 0 6px 18px rgba(46, 184, 138, 0.26);
+  transition: filter 140ms ease, transform 120ms ease;
 }
 
 .globe-confirm:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.07);
+}
+
+.globe-confirm:active {
+  transform: translateY(1px);
 }
 
 .globe-skip {
@@ -227,7 +241,7 @@
   padding: 0 14px;
   border-radius: 7px;
   border: 1px solid rgba(156, 180, 173, 0.35);
-  background: rgba(12, 24, 29, 0.78);
+  background: rgba(12, 24, 29, 0.80);
   color: #C7D8D2;
   font-size: 12px;
 }
@@ -253,8 +267,9 @@
     bottom: 66px;
     right: 16px;
     left: 16px;
+    margin-top: 0;
+    margin-bottom: 0;
     width: auto;
-    transform: none;
   }
 
   .globe-hud {
