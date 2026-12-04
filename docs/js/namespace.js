@@ -4,7 +4,7 @@
   var root = global.HuaiEcoHydro || {};
 
   root.VERSION = "V1.0";
-  root.SOFTWARE_NAME = "淮河流域植被生产力与复合干旱生态水文诊断系统";
+  root.SOFTWARE_NAME = "智慧水文复合干旱可视化预警系统";
   root.SHORT_NAME = "HuaiEcoHydro Studio V1.0";
 
   root.THRESHOLDS = {

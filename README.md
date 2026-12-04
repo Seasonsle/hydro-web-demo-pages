@@ -1,4 +1,4 @@
-# 淮河流域植被生产力与复合干旱生态水文诊断系统 V1.0（HuaiEcoHydro Studio V1.0）
+# 智慧水文复合干旱可视化预警系统 V1.0（HuaiEcoHydro Studio V1.0）
 
 本项目已部署至 GitHub Pages（发布分支：`main`，发布目录：`/docs`）：
 
