@@ -3,2548 +3,409 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hydro Modeling Web Console Demo</title>
-  <style>
-    :root {
-      --bg: #0f1211;
-      --surface: #171b1d;
-      --surface-2: #1d2426;
-      --line: #29343a;
-      --line-strong: #3a4c54;
-      --text: #e7f2ee;
-      --muted: #8da09a;
-      --cyan: #46d9ff;
-      --green: #44d685;
-      --amber: #f8c55a;
-      --red: #ff6b7a;
-      --violet: #b68cff;
-      --shadow: rgba(0, 0, 0, 0.36);
-    }
-
-    * { box-sizing: border-box; }
-
-    html,
-    body {
-      width: 100%;
-      min-height: 100%;
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
-      letter-spacing: 0;
-    }
-
-    body {
-      overflow: hidden;
-    }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button {
-      border: 1px solid var(--line-strong);
-      color: var(--text);
-      background: #20292c;
-      border-radius: 8px;
-      min-height: 36px;
-      cursor: pointer;
-      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      border-color: var(--cyan);
-      background: #243137;
-    }
-
-    button:active {
-      transform: translateY(0);
-    }
-
-    .app {
-      min-height: 100vh;
-      display: grid;
-      grid-template-rows: 64px 1fr 54px;
-      background:
-        linear-gradient(90deg, rgba(70, 217, 255, 0.08) 1px, transparent 1px),
-        linear-gradient(0deg, rgba(68, 214, 133, 0.06) 1px, transparent 1px),
-        var(--bg);
-      background-size: 38px 38px;
-    }
-
-    .topbar {
-      display: grid;
-      grid-template-columns: minmax(280px, 1fr) auto auto;
-      align-items: center;
-      gap: 18px;
-      padding: 0 22px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(15, 18, 17, 0.92);
-      backdrop-filter: blur(12px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid rgba(70, 217, 255, 0.7);
-      background:
-        linear-gradient(135deg, rgba(70, 217, 255, 0.22), rgba(68, 214, 133, 0.16)),
-        #101716;
-      position: relative;
-      flex: 0 0 auto;
-    }
-
-    .mark::before,
-    .mark::after {
-      content: "";
-      position: absolute;
-      border-radius: 999px;
-      background: var(--cyan);
-      box-shadow: 0 0 12px rgba(70, 217, 255, 0.7);
-    }
-
-    .mark::before {
-      width: 18px;
-      height: 3px;
-      left: 8px;
-      top: 12px;
-      transform: rotate(-22deg);
-    }
-
-    .mark::after {
-      width: 22px;
-      height: 3px;
-      right: 6px;
-      bottom: 11px;
-      transform: rotate(24deg);
-      background: var(--green);
-      box-shadow: 0 0 12px rgba(68, 214, 133, 0.7);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      line-height: 1.15;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand span {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .run-group {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .primary {
-      color: #061210;
-      border-color: transparent;
-      background: linear-gradient(135deg, var(--green), var(--cyan));
-      font-weight: 700;
-      padding: 0 16px;
-    }
-
-    .ghost {
-      padding: 0 13px;
-      color: var(--muted);
-    }
-
-    .wide-btn {
-      width: 100%;
-      min-height: 34px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .clock {
-      color: var(--green);
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
-      border-left: 1px solid var(--line);
-      padding-left: 18px;
-      min-width: 178px;
-      text-align: right;
-    }
-
-    .main {
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 310px minmax(420px, 1fr) 360px;
-      gap: 14px;
-      padding: 14px;
-    }
-
-    .panel {
-      min-height: 0;
-      background: rgba(23, 27, 29, 0.95);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      box-shadow: 0 18px 44px var(--shadow);
-      overflow: hidden;
-    }
-
-    .panel-head {
-      height: 46px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 0 14px;
-      border-bottom: 1px solid var(--line);
-      background: #131819;
-    }
-
-    .panel-head h2 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .tag {
-      border: 1px solid rgba(70, 217, 255, 0.42);
-      border-radius: 999px;
-      color: var(--cyan);
-      padding: 4px 9px;
-      font-size: 11px;
-      white-space: nowrap;
-      background: rgba(70, 217, 255, 0.08);
-    }
-
-    .left,
-    .right {
-      display: grid;
-      grid-template-rows: auto 1fr;
-    }
-
-    .section {
-      padding: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .section:last-child {
-      border-bottom: 0;
-    }
-
-    .field {
-      display: grid;
-      gap: 7px;
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      min-height: 36px;
-      border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      color: var(--text);
-      background: #101616;
-      padding: 0 10px;
-      outline: none;
-    }
-
-    .field input[type="file"] {
-      padding: 7px 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--cyan);
-    }
-
-    .split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .segment {
-      min-height: 34px;
-      font-size: 12px;
-      padding: 0;
-    }
-
-    .segment.active {
-      border-color: var(--green);
-      color: #061210;
-      background: var(--green);
-      font-weight: 700;
-    }
-
-    .checkrow {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      min-height: 32px;
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    .switch {
-      width: 42px;
-      height: 22px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: #101616;
-      padding: 2px;
-      flex: 0 0 auto;
-    }
-
-    .switch::before {
-      content: "";
-      display: block;
-      width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      background: var(--muted);
-      transition: transform 180ms ease, background 180ms ease;
-    }
-
-    .switch.on {
-      border-color: rgba(68, 214, 133, 0.65);
-      background: rgba(68, 214, 133, 0.18);
-    }
-
-    .switch.on::before {
-      transform: translateX(18px);
-      background: var(--green);
-    }
-
-    .map-panel {
-      position: relative;
-      min-height: 0;
-      display: grid;
-      grid-template-rows: 46px 1fr 132px;
-    }
-
-    .canvas-wrap {
-      position: relative;
-      min-height: 0;
-      background: #09100f;
-      overflow: hidden;
-    }
-
-    #mapCanvas,
-    #hydroChart {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .map-overlay {
-      position: absolute;
-      inset: 12px;
-      pointer-events: none;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: start;
-      gap: 12px;
-    }
-
-    .scanline {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 34%;
-      left: -38%;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent, rgba(70, 217, 255, 0.09), transparent);
-      mix-blend-mode: screen;
-      animation: sweep 7.8s linear infinite;
-    }
-
-    .live-badge {
-      position: absolute;
-      left: 14px;
-      bottom: 14px;
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 10px;
-      align-items: center;
-      min-width: 260px;
-      max-width: min(420px, calc(100% - 28px));
-      border: 1px solid rgba(68, 214, 133, 0.35);
-      border-radius: 8px;
-      background: rgba(11, 15, 15, 0.58);
-      backdrop-filter: blur(10px);
-      padding: 10px 12px;
-      pointer-events: none;
-    }
-
-    .live-badge strong {
-      display: block;
-      font-size: 12px;
-      color: var(--green);
-      margin-bottom: 3px;
-    }
-
-    .live-badge span:last-child {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .map-info {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-width: 540px;
-    }
-
-    .pill {
-      border: 1px solid rgba(231, 242, 238, 0.18);
-      background: rgba(15, 18, 17, 0.54);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
-      white-space: nowrap;
-      backdrop-filter: blur(8px);
-    }
-
-    .legend {
-      display: grid;
-      gap: 7px;
-      padding: 10px;
-      border: 1px solid rgba(231, 242, 238, 0.14);
-      border-radius: 8px;
-      background: rgba(15, 18, 17, 0.58);
-      backdrop-filter: blur(10px);
-      min-width: 150px;
-    }
-
-    .legend-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .swatch {
-      width: 18px;
-      height: 3px;
-      border-radius: 99px;
-      background: var(--cyan);
-    }
-
-    .swatch.green { background: var(--green); }
-    .swatch.amber { background: var(--amber); }
-    .swatch.violet { background: var(--violet); }
-
-    .model-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1px;
-      background: var(--line);
-      border-top: 1px solid var(--line);
-    }
-
-    .model-step {
-      padding: 13px 14px;
-      background: #131819;
-      min-width: 0;
-    }
-
-    .model-step strong {
-      display: block;
-      font-size: 12px;
-      margin-bottom: 8px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .bar {
-      height: 7px;
-      border-radius: 999px;
-      background: #0b0f0f;
-      overflow: hidden;
-      border: 1px solid #253037;
-    }
-
-    .bar span {
-      display: block;
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--green), var(--cyan));
-      transition: width 320ms ease;
-    }
-
-    .model-step em {
-      display: block;
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 11px;
-      font-style: normal;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .right-body {
-      min-height: 0;
-      display: grid;
-      grid-template-rows: auto 220px 1fr;
-    }
-
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      padding: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .metric {
-      border: 1px solid var(--line);
-      background: #101616;
-      border-radius: 8px;
-      padding: 11px;
-      min-height: 72px;
-    }
-
-    .metric span {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-      margin-bottom: 8px;
-    }
-
-    .metric strong {
-      display: block;
-      font-size: 22px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .metric small {
-      color: var(--green);
-      font-size: 11px;
-    }
-
-    .hint {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.45;
-      margin-top: -4px;
-    }
-
-    .chart-wrap {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--line);
-      min-height: 0;
-    }
-
-    .chart-shell {
-      height: 100%;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      overflow: hidden;
-      background: #0b0f0f;
-      position: relative;
-    }
-
-    .chart-title {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      font-size: 12px;
-      color: var(--muted);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .agent {
-      min-height: 0;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-    }
-
-    .agent-log {
-      padding: 14px;
-      overflow: auto;
-      display: grid;
-      gap: 10px;
-      align-content: start;
-    }
-
-    .message {
-      border-left: 3px solid var(--cyan);
-      background: #101616;
-      border-radius: 0 8px 8px 0;
-      padding: 10px;
-      color: #cddbd6;
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .message.warn { border-left-color: var(--amber); }
-    .message.ok { border-left-color: var(--green); }
-
-    .agent-input {
-      display: grid;
-      grid-template-columns: 1fr 82px;
-      gap: 8px;
-      padding: 12px 14px 14px;
-      border-top: 1px solid var(--line);
-    }
-
-    .agent-input input {
-      min-width: 0;
-      min-height: 36px;
-      border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      background: #0b0f0f;
-      color: var(--text);
-      padding: 0 10px;
-      outline: none;
-    }
-
-    .footer {
-      display: grid;
-      grid-template-columns: minmax(320px, 1fr) auto;
-      align-items: center;
-      gap: 16px;
-      padding: 0 18px;
-      border-top: 1px solid var(--line);
-      background: rgba(15, 18, 17, 0.94);
-    }
-
-    .status-strip {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: var(--green);
-      box-shadow: 0 0 12px rgba(68, 214, 133, 0.7);
-      flex: 0 0 auto;
-      animation: blink 1.4s ease-in-out infinite;
-    }
-
-    .status-text {
-      color: var(--muted);
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .footer-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mini {
-      min-height: 30px;
-      padding: 0 10px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    @keyframes sweep {
-      from { left: -38%; }
-      to { left: 104%; }
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 0.45; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.08); }
-    }
-
-    @media (max-width: 1180px) {
-      body { overflow: auto; }
-
-      .app {
-        min-height: 100vh;
-        grid-template-rows: auto auto auto;
-      }
-
-      .topbar,
-      .main,
-      .footer {
-        grid-template-columns: 1fr;
-      }
-
-      .topbar {
-        padding: 14px;
-      }
-
-      .main {
-        grid-template-columns: 1fr;
-      }
-
-      .map-panel {
-        min-height: 680px;
-      }
-
-      .right-body {
-        grid-template-rows: auto 220px 360px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .split,
-      .segmented,
-      .metric-grid,
-      .model-bar {
-        grid-template-columns: 1fr;
-      }
-
-      .map-overlay {
-        grid-template-columns: 1fr;
-      }
-
-      .clock {
-        text-align: left;
-        border-left: 0;
-        padding-left: 0;
-      }
-    }
-
-    /* Scroll-first workstation layout */
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      overflow-x: hidden;
-      overflow-y: auto;
-    }
-
-    body::-webkit-scrollbar,
-    .left::-webkit-scrollbar,
-    .agent-log::-webkit-scrollbar {
-      width: 10px;
-    }
-
-    body::-webkit-scrollbar-track,
-    .left::-webkit-scrollbar-track,
-    .agent-log::-webkit-scrollbar-track {
-      background: #0b0f0f;
-    }
-
-    body::-webkit-scrollbar-thumb,
-    .left::-webkit-scrollbar-thumb,
-    .agent-log::-webkit-scrollbar-thumb {
-      background: #314148;
-      border-radius: 999px;
-      border: 2px solid #0b0f0f;
-    }
-
-    .app {
-      display: block;
-      min-height: 100vh;
-      padding-bottom: 18px;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      min-height: 64px;
-    }
-
-    .main {
-      width: min(1500px, calc(100% - 28px));
-      margin: 0 auto;
-      padding: 16px 0 18px;
-      display: grid;
-      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-      grid-template-rows: minmax(680px, auto) auto;
-      grid-template-areas:
-        "left map"
-        "left right";
-      align-items: start;
-      gap: 16px;
-      min-height: auto;
-    }
-
-    .left {
-      grid-area: left;
-      display: block;
-      position: sticky;
-      top: 82px;
-      max-height: calc(100vh - 100px);
-      overflow: auto;
-    }
-
-    .map-panel {
-      grid-area: map;
-      height: min(820px, calc(100vh - 100px));
-      min-height: 680px;
-      min-width: 0;
-      display: grid;
-      grid-template-rows: 46px minmax(500px, 1fr) 132px;
-    }
-
-    .right {
-      grid-area: right;
-      min-width: 0;
-      display: grid;
-      grid-template-rows: 46px auto;
-    }
-
-    .right-body {
-      display: grid;
-      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.08fr) minmax(280px, 0.9fr);
-      grid-template-rows: 380px;
-      min-height: 0;
-    }
-
-    .metric-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-content: start;
-      border-bottom: 0;
-      border-right: 1px solid var(--line);
-    }
-
-    .chart-wrap {
-      min-height: 0;
-      border-bottom: 0;
-      border-right: 1px solid var(--line);
-    }
-
-    .agent {
-      min-height: 0;
-      height: 100%;
-    }
-
-    .footer {
-      width: min(1500px, calc(100% - 28px));
-      min-height: 54px;
-      margin: 0 auto;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: rgba(15, 18, 17, 0.94);
-    }
-
-    @media (max-width: 1460px) {
-      .right-body {
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-        grid-template-rows: auto auto;
-      }
-
-      .metric-grid {
-        border-right: 1px solid var(--line);
-        border-bottom: 0;
-      }
-
-      .chart-wrap {
-        border-right: 0;
-        border-bottom: 0;
-      }
-
-      .agent {
-        grid-column: 1 / -1;
-        min-height: 360px;
-        border-top: 1px solid var(--line);
-      }
-    }
-
-    @media (max-width: 1240px) {
-      .main {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        grid-template-areas:
-          "map"
-          "left"
-          "right";
-      }
-
-      .left {
-        position: static;
-        max-height: none;
-        overflow: visible;
-      }
-
-      .map-panel {
-        height: 760px;
-        min-height: 680px;
-      }
-
-      .right-body {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 320px 420px;
-      }
-
-      .metric-grid,
-      .chart-wrap {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-      }
-    }
-
-    @media (max-width: 720px) {
-      .main,
-      .footer {
-        width: calc(100% - 20px);
-      }
-
-      .topbar {
-        grid-template-columns: 1fr;
-        padding: 12px;
-      }
-
-      .run-group,
-      .footer-actions {
-        flex-wrap: wrap;
-      }
-
-      .map-panel {
-        height: 700px;
-        grid-template-rows: 46px minmax(440px, 1fr) auto;
-      }
-
-      .right-body {
-        grid-template-rows: auto 280px 420px;
-      }
-    }
-
-    /* ===== 地球入场动画 ===== */
-    .globe-intro {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 50% 46%, #0a1620 0%, #050a0d 60%, #02060a 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: opacity 900ms ease;
-    }
-
-    .globe-intro.is-done {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #globeCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .globe-hud {
-      position: absolute;
-      left: 50%;
-      bottom: 8.5%;
-      transform: translateX(-50%);
-      text-align: center;
-      font-family: "Consolas", "Segoe UI", monospace;
-      color: var(--cyan);
-      text-shadow: 0 0 18px rgba(70, 217, 255, 0.45);
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .globe-title {
-      font-size: 13px;
-      letter-spacing: 6px;
-      color: rgba(231, 242, 238, 0.86);
-      margin-bottom: 10px;
-    }
-
-    .globe-status {
-      font-size: 15px;
-      letter-spacing: 1px;
-      color: var(--green);
-      min-height: 20px;
-    }
-
-    .globe-coords {
-      margin-top: 8px;
-      font-size: 12px;
-      letter-spacing: 3px;
-      color: var(--muted);
-    }
-
-    .globe-skip {
-      position: absolute;
-      right: 22px;
-      bottom: 22px;
-      min-height: 30px;
-      padding: 0 14px;
-      font-size: 12px;
-      letter-spacing: 1px;
-      background: rgba(20, 33, 38, 0.7);
-      border-color: var(--line-strong);
-      color: var(--muted);
-      backdrop-filter: blur(4px);
-    }
-
-    .globe-skip:hover {
-      color: var(--text);
-    }
-
-    /* ===== 选区面板 ===== */
-    .globe-picker {
-      position: absolute;
-      top: 50%;
-      right: 4%;
-      transform: translateY(-50%);
-      width: 268px;
-      padding: 18px 18px 16px;
-      background: rgba(16, 26, 31, 0.82);
-      border: 1px solid var(--line-strong);
-      border-radius: 14px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 500ms ease;
-      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-    }
-
-    .globe-picker.is-active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .globe-picker-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-      letter-spacing: 1px;
-    }
-
-    .globe-picker-hint {
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .globe-picker-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .globe-picker-row label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 11px;
-      letter-spacing: 1px;
-      color: var(--muted);
-    }
-
-    .globe-picker-row input {
-      width: 100%;
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--line-strong);
-      background: #0f1417;
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    .globe-picker-row input:focus {
-      outline: none;
-      border-color: var(--cyan);
-    }
-
-    .globe-picker-presets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .globe-picker-presets button {
-      min-height: 30px;
-      font-size: 12px;
-      padding: 0 6px;
-      background: #1a2327;
-    }
-
-    .globe-picker-presets button.is-on {
-      border-color: var(--cyan);
-      background: #20323a;
-      color: var(--cyan);
-    }
-
-    .globe-picker-actions {
-      margin-top: 16px;
-    }
-
-    .globe-confirm {
-      width: 100%;
-      min-height: 38px;
-      font-size: 13px;
-      letter-spacing: 1px;
-      color: #06140f;
-      font-weight: 600;
-      background: linear-gradient(90deg, var(--green), var(--cyan));
-      border-color: transparent;
-    }
-
-    .globe-confirm:hover {
-      border-color: transparent;
-      filter: brightness(1.08);
-    }
-
-    #globeCanvas.is-pickable {
-      cursor: crosshair;
-    }
-  </style>
+  <title>淮河流域植被生产力与复合干旱生态水文诊断系统 V1.0</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/globe.css" />
 </head>
 <body>
-  <div class="globe-intro" id="globeIntro">
+  <!-- 三维地球选区与研究区定位启动视图 -->
+  <div class="globe-intro" id="globeIntro" role="dialog" aria-label="研究区三维地球定位">
     <canvas id="globeCanvas"></canvas>
+    <div class="globe-banner">
+      <span class="globe-banner-kicker">HUAI ECOHYDRO STUDIO · V1.0</span>
+      <h2>淮河流域植被生产力与复合干旱生态水文诊断系统</h2>
+      <p>集成 2001–2024 年 MODIS GPP 重建、SHAP 归因、协同放大指数 (SI) 与前期水文记忆时序诊断</p>
+    </div>
     <div class="globe-hud">
-      <div class="globe-title" id="globeTitle">GLOBAL HYDRO NET</div>
-      <div class="globe-status" id="globeStatus">正在初始化全球水文节点…</div>
-      <div class="globe-coords" id="globeCoords">LAT --.-- &nbsp; LON ---.--</div>
+      <div class="globe-status" id="globeStatus">正在初始化中国东部生态水文节点…</div>
+      <div class="globe-coords" id="globeCoords">LAT 32.42°N &nbsp; LON 115.62°E</div>
     </div>
     <div class="globe-picker" id="globePicker">
-      <div class="globe-picker-title">选择研究区</div>
-      <div class="globe-picker-hint">在地球上点击选点，或直接输入经纬度</div>
+      <div class="globe-picker-title">研究断面与空间坐标定位</div>
+      <div class="globe-picker-hint">支持在地球表面拖拽旋转或点击选点，也可直接选择淮河典型水文断面</div>
       <div class="globe-picker-row">
-        <label>纬度 LAT
-          <input type="number" id="pickLat" step="0.0001" min="-90" max="90" value="32.4200" />
+        <label>纬度 LAT (°N)
+          <input type="number" id="pickLat" step="0.01" min="-90" max="90" value="32.42" />
         </label>
-        <label>经度 LON
-          <input type="number" id="pickLon" step="0.0001" min="-180" max="180" value="115.6200" />
+        <label>经度 LON (°E)
+          <input type="number" id="pickLon" step="0.01" min="-180" max="180" value="115.62" />
         </label>
       </div>
-      <div class="globe-picker-presets" id="globePresets">
-        <button type="button" data-lat="32.42" data-lon="115.62">淮河·王家坝</button>
-        <button type="button" data-lat="30.62" data-lon="114.30">长江·武汉</button>
-        <button type="button" data-lat="34.80" data-lon="113.65">黄河·郑州</button>
-        <button type="button" data-lat="23.13" data-lon="113.26">珠江·广州</button>
-      </div>
+      <div class="globe-presets-label">淮河流域典型控制断面：</div>
+      <div class="globe-picker-presets" id="globePresets"></div>
       <div class="globe-picker-actions">
-        <button type="button" id="pickConfirm" class="globe-confirm">定位到该研究区 ›</button>
+        <button type="button" id="pickConfirm" class="globe-confirm">定位至研究区并启动诊断 ›</button>
       </div>
     </div>
-    <button class="globe-skip" id="globeSkip">跳过 ›</button>
+    <button type="button" class="globe-skip" id="globeSkip">直接进入诊断工作台 ›</button>
   </div>
-  <div class="app">
+
+  <!-- 主工作台 -->
+  <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="mark" aria-hidden="true"></div>
-        <div>
-          <h1>Hydro Modeling Console</h1>
-          <span>网页端水文模型平台前端演示</span>
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 16C7 16 8 11 12 11C16 11 17 15 21 15" stroke="#1A7459" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4 20C8 20 10 17 13 17C16 17 18 19 21 19" stroke="#2563A6" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 3C15.5 4.8 16.5 8.5 14 10.5C11.5 12.2 8.5 10.5 8.5 7.5C8.5 5.2 10.2 3.8 12 3Z" fill="#1A7459" fill-opacity="0.22" stroke="#1A7459" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>淮河流域植被生产力与复合干旱生态水文诊断系统</h1>
+            <span class="version-badge">V1.0</span>
+          </div>
+          <div class="brand-sub">HuaiEcoHydro Studio · 2001–2024 植被 GPP 重建 · SHAP 归因 · 协同放大指数 (SI) · 前期水文记忆诊断</div>
         </div>
       </div>
-      <div class="run-group">
-        <button class="primary" id="runBtn">运行演示</button>
-        <button class="ghost" id="resetBtn">重置</button>
-        <button class="ghost" id="streamBtn">数据流 开</button>
-        <button class="ghost" id="reselectBtn">重选研究区</button>
+
+      <div class="toolbar">
+        <button type="button" class="btn btn-subtle" id="reopenGlobeBtn">三维定位</button>
+        <button type="button" class="btn btn-subtle" id="openUploadBtn">导入数据</button>
+        <button type="button" class="btn" id="exportPngBtn">导出地图 PNG</button>
+        <button type="button" class="btn" id="exportCsvBtn">导出数据 CSV</button>
+        <button type="button" class="btn btn-primary" id="exportReportBtn">生成诊断报告</button>
+        <button type="button" class="btn btn-subtle" id="openGuideBtn">原理与指南</button>
+        <button type="button" class="btn btn-subtle" id="themeToggleBtn">深色模式</button>
       </div>
-      <div class="clock" id="clock">--:--:--</div>
     </header>
 
-    <main class="main">
-      <aside class="panel left">
-        <div class="panel-head">
-          <h2>建模参数</h2>
-          <span class="tag">FRONTEND ONLY</span>
-        </div>
-        <div>
-          <section class="section">
-            <div class="split">
-              <div class="field">
-                <label for="lon">出口经度</label>
-                <input id="lon" value="112.3667" />
-              </div>
-              <div class="field">
-                <label for="lat">出口纬度</label>
-                <input id="lat" value="25.5667" />
-              </div>
+    <main class="workbench">
+      <!-- 左侧控制栏 -->
+      <aside class="left-rail">
+        <section class="card">
+          <div class="card-head">
+            <h2>专题图层与空间筛选</h2>
+            <span class="pill pill-accent mono">5,133 格网</span>
+          </div>
+
+          <div class="rail-section">
+            <div class="section-label"><span>专题空间图层切换</span><span class="mono">0.08°</span></div>
+            <div class="layer-list" id="layerList"></div>
+          </div>
+
+          <div class="rail-section">
+            <div class="section-label"><span>复合干旱与分区筛选</span></div>
+            <div class="check-row">
+              <span>仅看复合放大热点 (SI &lt; 0)</span>
+              <button type="button" class="switch-btn" id="hotspotSwitch" aria-label="仅看协同放大热点"></button>
             </div>
-            <div class="field">
-              <label>模型内核</label>
-              <div class="segmented" id="modelSegments">
-                <button class="segment active" data-model="SWAT+">SWAT+</button>
-                <button class="segment" data-model="VIC">VIC</button>
-                <button class="segment" data-model="XAJ">XAJ</button>
-              </div>
+            <div class="check-row">
+              <span>叠加放大热点轮廓描边</span>
+              <button type="button" class="switch-btn is-on" id="hotspotOutlineSwitch" aria-label="描边热点"></button>
             </div>
-            <div class="split">
-              <div class="field">
-                <label for="dem">DEM</label>
-                <select id="dem">
-                  <option>MERIT DEM 90m</option>
-                  <option>ALOS 30m</option>
-                  <option>SRTM 90m</option>
+            <div class="check-row">
+              <span>显示经纬坐标网格</span>
+              <button type="button" class="switch-btn is-on" id="graticuleSwitch" aria-label="显示经纬网格"></button>
+            </div>
+            <div class="check-row">
+              <span>标注典型控制断面</span>
+              <button type="button" class="switch-btn is-on" id="stationSwitch" aria-label="显示断面标注"></button>
+            </div>
+
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="form-field">
+                <label for="zoneFilterSelect">生态水文主导分区筛选</label>
+                <select id="zoneFilterSelect">
+                  <option value="0">全部分区 (29,675 原像元)</option>
                 </select>
               </div>
-              <div class="field">
-                <label for="horizon">预报时效</label>
-                <select id="horizon">
-                  <option>72 h</option>
-                  <option>120 h</option>
-                  <option>168 h</option>
+
+              <div class="check-row" style="padding-bottom:2px;">
+                <span>启用当前图层数值阈值过滤</span>
+                <button type="button" class="switch-btn" id="thresholdSwitch" aria-label="启用阈值过滤"></button>
+              </div>
+              <div class="inline-pair">
+                <select id="thresholdOpSelect" aria-label="比较运算符">
+                  <option value="lt">低于 (&lt;)</option>
+                  <option value="gt">高于 (≥)</option>
                 </select>
+                <input type="number" id="thresholdValInput" step="0.01" value="0" aria-label="阈值数值" />
               </div>
             </div>
-            <div class="field">
-              <label for="demFile">研究区 DEM 底图</label>
-              <input id="demFile" type="file" accept=".asc,.txt,.csv,.dem" />
-              <div class="hint">前端演示支持 Esri ASCII Grid 或纯数字 CSV/空格栅格；GeoTIFF 建议后续用 geotiff.js 或后端切片。</div>
-            </div>
-            <button class="wide-btn" id="sampleDemBtn">生成示例研究区 DEM</button>
-          </section>
 
-          <section class="section">
-            <div class="checkrow">
-              <span>站点流量</span>
-              <span class="switch on" data-switch></span>
+            <div class="filter-summary-box">
+              <div class="mini-stat">
+                <span>命中空间格网</span>
+                <strong class="mono" id="statMatched">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span>子集均值</span>
+                <strong class="mono" id="statMean">—</strong>
+              </div>
             </div>
-            <div class="checkrow">
-              <span>降雨雷达</span>
-              <span class="switch on" data-switch></span>
-            </div>
-            <div class="checkrow">
-              <span>气象预报</span>
-              <span class="switch on" data-switch></span>
-            </div>
-            <div class="checkrow">
-              <span>参数率定</span>
-              <span class="switch on" data-switch></span>
-            </div>
-            <div class="checkrow">
-              <span>ML 订正</span>
-              <span class="switch" data-switch></span>
-            </div>
-          </section>
+            <button type="button" class="btn btn-subtle btn-sm" id="resetFiltersBtn" style="width:100%;margin-top:8px;">重置全部筛选条件</button>
+          </div>
 
-          <section class="section">
-            <div class="field">
-              <label for="threshold">预警阈值 m3/s</label>
-              <input id="threshold" value="920" />
-            </div>
-            <div class="field">
-              <label for="station">控制断面</label>
-              <select id="station">
-                <option>Jiahe Station</option>
-                <option>Upstream Gauge A</option>
-                <option>Reservoir Gate B</option>
-              </select>
-            </div>
-          </section>
-        </div>
+          <div class="rail-section">
+            <div class="section-label"><span>典型控制断面快跳</span></div>
+            <div class="preset-chips" id="stationChips"></div>
+          </div>
+        </section>
       </aside>
 
-      <section class="panel map-panel">
-        <div class="panel-head">
-          <h2>流域数字孪生视图</h2>
-          <span class="tag" id="basinTag">BASIN READY</span>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="mapCanvas"></canvas>
-          <div class="scanline" aria-hidden="true"></div>
-          <div class="map-overlay">
-            <div class="map-info">
-              <span class="pill" id="modelPill">MODEL SWAT+</span>
-              <span class="pill" id="demPill">DEM SYNTHETIC</span>
-              <span class="pill">OBS 15 MIN</span>
-              <span class="pill">QPF 72 H</span>
-              <span class="pill" id="taskPill">TASK ID HYC-260616</span>
-            </div>
-            <div class="legend">
-              <div class="legend-line"><span class="swatch"></span>河网</div>
-              <div class="legend-line"><span class="swatch green"></span>站点</div>
-              <div class="legend-line"><span class="swatch amber"></span>预警阈值</div>
-              <div class="legend-line"><span class="swatch violet"></span>降雨回波</div>
-            </div>
-          </div>
-          <div class="live-badge">
-            <span class="dot"></span>
+      <!-- 中央空间视图与时序演变 -->
+      <section class="center-col">
+        <article class="card map-card">
+          <div class="card-head">
             <div>
-              <strong id="liveMode">LIVE HYDRO STREAM</strong>
-              <span id="liveSubtitle">站点流量、降雨回波和预报过程线正在模拟刷新</span>
+              <h2 id="mapActiveTitle">复合干旱协同指数 (Synergy Index)</h2>
+            </div>
+            <div class="map-head-controls">
+              <span class="pill pill-accent" id="mapPillLayer">协同指数 SI</span>
+              <span class="pill mono" id="mapPillFilter">命中 5,133 格网</span>
+              <button type="button" class="btn btn-sm" id="zoomInBtn" title="放大">+</button>
+              <button type="button" class="btn btn-sm" id="zoomOutBtn" title="缩小">−</button>
+              <button type="button" class="btn btn-sm" id="zoomResetBtn">复位视图</button>
             </div>
           </div>
-        </div>
-        <div class="model-bar" id="workflow">
-          <div class="model-step">
-            <strong>流域提取</strong>
-            <div class="bar"><span></span></div>
-            <em>等待任务</em>
+
+          <div class="map-viewport">
+            <canvas id="basinMapCanvas"></canvas>
+            <div class="map-floating-meta">
+              <span class="map-float-pill mono">R² = 0.8411 · RMSE = 20.04</span>
+              <span class="map-float-pill mono">SI&lt;0 放大区 11.06%</span>
+              <span class="map-float-pill mono">VPD 0.82 kPa · Prec5 233 mm</span>
+            </div>
+            <div class="map-legend-card" id="mapLegendCard">
+              <div class="legend-title">
+                <span id="legendTitleText">协同指数 SI</span>
+                <span class="mono" id="legendUnitText">SI</span>
+              </div>
+              <div class="legend-bar" id="legendBar"></div>
+              <div class="legend-ticks mono" id="legendTicks"></div>
+              <div class="zone-legend-list" id="zoneLegendList" style="display:none;"></div>
+            </div>
+            <div class="map-tooltip" id="mapTooltip"></div>
           </div>
-          <div class="model-step">
-            <strong>驱动数据</strong>
-            <div class="bar"><span></span></div>
-            <em>等待任务</em>
+
+          <div class="map-caption-bar">
+            <span id="mapActiveDesc">负值表示大气干旱与前期降水亏缺产生超线性叠加放大效应</span>
+            <span>操作提示：左键单击网格查看像元 SHAP 归因，拖拽平移，滚轮缩放</span>
           </div>
-          <div class="model-step">
-            <strong>模型率定</strong>
-            <div class="bar"><span></span></div>
-            <em>等待任务</em>
+        </article>
+
+        <!-- 底部 2001-2024 水文记忆时间序列 -->
+        <article class="card">
+          <div class="card-head">
+            <h2>2001–2024 流域前期水文记忆与干旱亏缺演变</h2>
+            <span class="pill pill-hydro" id="climSourceLabel">淮河流域 2001–2024 月尺度气象序列</span>
           </div>
-          <div class="model-step">
-            <strong>预报展示</strong>
-            <div class="bar"><span></span></div>
-            <em>等待任务</em>
+          <div class="timeline-controls">
+            <label class="inline-ctrl">滑动窗口:
+              <select id="precWindowSelect">
+                <option value="3">前期 3 个月 (Ante_Prec_3m)</option>
+                <option value="5" selected>前期 5 个月 (Ante_Prec_5m)</option>
+                <option value="6">前期 6 个月 (Ante_Prec_6m)</option>
+              </select>
+            </label>
+            <label class="inline-ctrl">亏缺临界阈值 (mm):
+              <input type="number" id="precThreshInput" min="20" max="600" step="5" value="233" style="width:72px;" />
+            </label>
+            <label class="inline-ctrl">时段范围:
+              <select id="yearRangeSelect">
+                <option value="all" selected>全序列 (2001–2024)</option>
+                <option value="2010-2024">近十五年 (2010–2024)</option>
+                <option value="2018-2024">近七年极端期 (2018–2024)</option>
+              </select>
+            </label>
+            <label class="inline-ctrl">叠加月均温:
+              <button type="button" class="switch-btn is-on" id="showTempSwitch" aria-label="显示月均温"></button>
+            </label>
           </div>
-        </div>
+          <div class="timeline-canvas-wrap">
+            <canvas id="climateChartCanvas"></canvas>
+          </div>
+          <div class="timeline-kpi-strip">
+            <div class="timeline-kpi">
+              <span>低于阈值亏缺月数</span>
+              <strong class="mono" id="kpiDeficitMonths">—</strong>
+            </div>
+            <div class="timeline-kpi">
+              <span>最长连续亏缺时长</span>
+              <strong class="mono" id="kpiStreak">—</strong>
+            </div>
+            <div class="timeline-kpi">
+              <span>最长连续亏缺时段</span>
+              <strong class="mono" id="kpiStreakPeriod">—</strong>
+            </div>
+            <div class="timeline-kpi">
+              <span>历史极小前期累积降水</span>
+              <strong class="mono" id="kpiMinAnte">—</strong>
+              <span class="mono" id="kpiMinDate" style="font-size:10px;">—</span>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <aside class="panel right">
-        <div class="panel-head">
-          <h2>运行监控</h2>
-          <span class="tag" id="healthTag">HEALTH 99.4%</span>
-        </div>
-        <div class="right-body">
-          <div class="metric-grid">
-            <div class="metric">
-              <span>当前流量</span>
-              <strong id="flowNow">682</strong>
-              <small>m3/s</small>
+      <!-- 右侧像元诊断与双阈值相空间模拟 -->
+      <aside class="right-col">
+        <section class="card">
+          <div class="card-head">
+            <h2>选定像元生态水文诊断</h2>
+            <span class="pill mono" id="pixelCoordBadge">32.42°N, 115.62°E</span>
+          </div>
+          <div class="kpi-grid-4">
+            <div class="kpi-box">
+              <span>实测 GPP 均值</span>
+              <strong class="mono" id="kpiObs">—</strong>
+              <small>g C/m²·month</small>
             </div>
-            <div class="metric">
-              <span>洪峰预估</span>
-              <strong id="peakFlow">948</strong>
-              <small>m3/s</small>
+            <div class="kpi-box">
+              <span>重建 GPP 均值</span>
+              <strong class="mono" id="kpiPred">—</strong>
+              <small>PSO-LSTM-Transformer</small>
             </div>
-            <div class="metric">
-              <span>NSE</span>
-              <strong id="nse">0.71</strong>
-              <small>calibrating</small>
+            <div class="kpi-box">
+              <span>模型拟合残差</span>
+              <strong class="mono" id="kpiErr">—</strong>
+              <small>Pred − Obs</small>
             </div>
-            <div class="metric">
-              <span>数据延迟</span>
-              <strong id="latency">03</strong>
-              <small>min</small>
+            <div class="kpi-box">
+              <span>协同放大指数 SI</span>
+              <strong class="mono" id="kpiSi">—</strong>
+              <small id="kpiSiSub">—</small>
             </div>
           </div>
 
-          <div class="chart-wrap">
-            <div class="chart-shell">
-              <div class="chart-title">Observed / Simulated / Forecast Streamflow</div>
-              <canvas id="hydroChart"></canvas>
+          <div class="shap-box">
+            <div class="section-label" style="margin-bottom:6px;">
+              <span>SHAP 多因子归因分解</span>
+              <span class="pill" id="pixelZonePill">—</span>
+            </div>
+            <div class="shap-canvas-wrap">
+              <canvas id="shapChartCanvas"></canvas>
+            </div>
+            <div style="margin-top:6px;display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);">
+              <span>正值促进碳汇 · 负值抑制生产力</span>
+              <span class="mono" id="pixelRiskText">VPD 风险概率: —</span>
             </div>
           </div>
+        </section>
 
-          <div class="agent">
-            <div class="panel-head">
-              <h2>水文 Agent</h2>
-              <span class="tag">RAG MODE</span>
+        <section class="card">
+          <div class="card-head">
+            <h2>需水–供给双阈值相空间推演器</h2>
+            <button type="button" class="btn btn-sm btn-subtle" id="applyDefaultThreshBtn">典型高危态</button>
+          </div>
+          <div class="sim-body">
+            <div class="slider-row">
+              <div class="slider-header">
+                <span>大气饱和水汽压差 VPD（临界阈值 0.82 kPa）</span>
+                <strong class="mono" id="vpdSliderVal">0.96 kPa</strong>
+              </div>
+              <input type="range" id="vpdSlider" min="0.20" max="1.60" step="0.01" value="0.96" />
             </div>
-            <div class="agent-log" id="agentLog">
-              <div class="message ok">已载入流域边界、河网、站点和模拟驱动数据。</div>
-              <div class="message">当前前端演示不调用后端模型，所有数值由浏览器模拟生成。</div>
-              <div class="message warn">上线前需接入真实数据质控、模型状态保存和预警阈值审核。</div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <span>前期5月累积降水 Ante_prec_5（临界阈值 233 mm）</span>
+                <strong class="mono" id="precSliderVal">195 mm</strong>
+              </div>
+              <input type="range" id="precSlider" min="40" max="460" step="2" value="195" />
             </div>
-            <div class="agent-input">
-              <input id="agentInput" value="用 VIC 模型运行 72 小时预报" />
-              <button id="agentBtn">发送</button>
+
+            <div class="phase-canvas-wrap" title="点击或拖拽画布直接调整 VPD 与 Ante_prec_5 坐标">
+              <canvas id="phaseChartCanvas"></canvas>
+            </div>
+
+            <div class="diagnosis-box">
+              <div class="diag-top">
+                <span class="diag-quadrant" id="diagQuadrant">—</span>
+                <span class="pill" id="diagRiskBadge">—</span>
+              </div>
+              <div class="diag-metrics">
+                <div><span>预估恢复时间 TtR</span><strong class="mono" id="diagTtr">—</strong></div>
+                <div><span>VPD 距阈值</span><strong class="mono" id="diagDvpd">—</strong></div>
+                <div><span>降水缓冲余量</span><strong class="mono" id="diagDprec">—</strong></div>
+              </div>
+              <p class="diag-advice" id="diagAdvice">—</p>
             </div>
           </div>
-        </div>
+        </section>
       </aside>
     </main>
 
-    <footer class="footer">
-      <div class="status-strip">
-        <span class="dot"></span>
-        <span class="status-text" id="statusText">前端演示已就绪。未连接真实水文站、模型服务或数据库。</span>
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="status-dot"></span>
+        <span id="footerStatus">系统就绪：已载入淮河流域 2001–2024 年 29,675 原像元聚合结果与月尺度气象序列。</span>
       </div>
-      <div class="footer-actions">
-        <button class="mini" id="exportBtn">导出报告</button>
-        <button class="mini" id="snapshotBtn">快照</button>
-      </div>
+      <div class="mono">HuaiEcoHydro Studio V1.0 · 纯本地离线/GitHub Pages 双模式可用</div>
     </footer>
   </div>
 
-  <script>
-    const state = {
-      running: false,
-      stream: true,
-      model: "SWAT+",
-      t: 0,
-      flow: 682,
-      peak: 948,
-      nse: 0.71,
-      latency: 3,
-      workflow: [0, 0, 0, 0],
-      messages: 0,
-      autoLogAt: 0,
-      demCanvas: null,
-      demInfo: null
-    };
-
-    const mapCanvas = document.getElementById("mapCanvas");
-    const chartCanvas = document.getElementById("hydroChart");
-    const mapCtx = mapCanvas.getContext("2d");
-    const chartCtx = chartCanvas.getContext("2d");
-    const flowNow = document.getElementById("flowNow");
-    const peakFlow = document.getElementById("peakFlow");
-    const nse = document.getElementById("nse");
-    const latency = document.getElementById("latency");
-    const statusText = document.getElementById("statusText");
-    const modelPill = document.getElementById("modelPill");
-    const workflowEls = Array.from(document.querySelectorAll(".model-step"));
-    const clock = document.getElementById("clock");
-    const agentLog = document.getElementById("agentLog");
-    const healthTag = document.getElementById("healthTag");
-    const basinTag = document.getElementById("basinTag");
-    const liveSubtitle = document.getElementById("liveSubtitle");
-    const demPill = document.getElementById("demPill");
-
-    const chartData = Array.from({ length: 72 }, (_, i) => {
-      const rainPulse = Math.exp(-Math.pow((i - 38) / 13, 2)) * 280;
-      return {
-        obs: 430 + Math.sin(i / 5) * 42 + rainPulse * 0.55,
-        sim: 415 + Math.sin((i + 2) / 5) * 38 + rainPulse * 0.49,
-        fcst: 430 + Math.sin((i + 4) / 5) * 44 + rainPulse * 0.72
-      };
-    });
-
-    function resizeCanvas(canvas) {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return rect;
-    }
-
-    function traceBasinPath(ctx, points) {
-      ctx.beginPath();
-      points.forEach(([x, y], i) => {
-        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      });
-      ctx.closePath();
-    }
-
-    function mixColor(a, b, t) {
-      return [
-        Math.round(a[0] + (b[0] - a[0]) * t),
-        Math.round(a[1] + (b[1] - a[1]) * t),
-        Math.round(a[2] + (b[2] - a[2]) * t)
-      ];
-    }
-
-    function demColor(value, min, max) {
-      const stops = [
-        [0.00, [25, 82, 63]],
-        [0.28, [68, 143, 86]],
-        [0.48, [180, 178, 92]],
-        [0.68, [176, 121, 70]],
-        [0.84, [133, 118, 111]],
-        [1.00, [231, 238, 232]]
-      ];
-      const t = Math.max(0, Math.min(1, (value - min) / Math.max(1e-9, max - min)));
-      for (let i = 0; i < stops.length - 1; i += 1) {
-        const [p0, c0] = stops[i];
-        const [p1, c1] = stops[i + 1];
-        if (t >= p0 && t <= p1) {
-          return mixColor(c0, c1, (t - p0) / (p1 - p0));
-        }
-      }
-      return stops[stops.length - 1][1];
-    }
-
-    function setDemGrid(grid) {
-      const canvas = document.createElement("canvas");
-      canvas.width = grid.ncols;
-      canvas.height = grid.nrows;
-      const ctx = canvas.getContext("2d");
-      const image = ctx.createImageData(grid.ncols, grid.nrows);
-
-      for (let i = 0; i < grid.values.length; i += 1) {
-        const value = grid.values[i];
-        const p = i * 4;
-        if (!Number.isFinite(value) || value === grid.nodata) {
-          image.data[p + 3] = 0;
-          continue;
-        }
-        const color = demColor(value, grid.min, grid.max);
-        image.data[p] = color[0];
-        image.data[p + 1] = color[1];
-        image.data[p + 2] = color[2];
-        image.data[p + 3] = 236;
-      }
-
-      ctx.putImageData(image, 0, 0);
-      state.demCanvas = canvas;
-      state.demInfo = grid;
-      demPill.textContent = `DEM ${grid.name}`;
-      addAgentMessage(`研究区 DEM 已渲染：${grid.ncols} x ${grid.nrows}，高程 ${Math.round(grid.min)}-${Math.round(grid.max)} m。`, "ok");
-    }
-
-    function parseDemText(text, name) {
-      const rawLines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-      if (rawLines.length < 2) throw new Error("DEM 文件内容过少。");
-
-      const header = {};
-      let dataStart = 0;
-      for (let i = 0; i < Math.min(16, rawLines.length); i += 1) {
-        const parts = rawLines[i].split(/\s+/);
-        const key = parts[0].toLowerCase();
-        const value = Number(parts[1]);
-        if (["ncols", "nrows", "xllcorner", "yllcorner", "xllcenter", "yllcenter", "cellsize", "nodata_value"].includes(key)) {
-          header[key] = value;
-          dataStart = i + 1;
-        } else {
-          break;
-        }
-      }
-
-      let ncols;
-      let nrows;
-      let values;
-      const nodata = Number.isFinite(header.nodata_value) ? header.nodata_value : -9999;
-
-      if (Number.isFinite(header.ncols) && Number.isFinite(header.nrows)) {
-        ncols = header.ncols;
-        nrows = header.nrows;
-        values = rawLines.slice(dataStart).join(" ").split(/\s+/).map(Number).slice(0, ncols * nrows);
-        if (values.length < ncols * nrows) throw new Error("ASCII Grid 栅格数量不足。");
-      } else {
-        const rows = rawLines.map((line) => line.split(/[,\s]+/).filter(Boolean).map(Number));
-        nrows = rows.length;
-        ncols = Math.max(...rows.map((row) => row.length));
-        values = [];
-        rows.forEach((row) => {
-          for (let i = 0; i < ncols; i += 1) {
-            values.push(Number.isFinite(row[i]) ? row[i] : nodata);
-          }
-        });
-      }
-
-      const valid = values.filter((v) => Number.isFinite(v) && v !== nodata);
-      if (!valid.length) throw new Error("DEM 中没有有效高程值。");
-      return {
-        name: name.replace(/\.[^.]+$/, "").slice(0, 18).toUpperCase(),
-        ncols,
-        nrows,
-        values,
-        nodata,
-        min: Math.min(...valid),
-        max: Math.max(...valid)
-      };
-    }
-
-    function createSampleDem() {
-      const ncols = 180;
-      const nrows = 150;
-      const values = [];
-      for (let y = 0; y < nrows; y += 1) {
-        for (let x = 0; x < ncols; x += 1) {
-          const ridge = Math.exp(-Math.pow((x - 48) / 34, 2)) * 680;
-          const highland = Math.exp(-Math.pow((x - 138) / 45, 2) - Math.pow((y - 42) / 34, 2)) * 540;
-          const valley = Math.exp(-Math.pow((x - y * 0.8 - 44) / 18, 2)) * 300;
-          const wave = Math.sin(x / 11) * 42 + Math.cos(y / 13) * 36;
-          values.push(380 + ridge + highland - valley + wave + y * 2.2);
-        }
-      }
-      const valid = values.filter(Number.isFinite);
-      setDemGrid({
-        name: "SYNTHETIC",
-        ncols,
-        nrows,
-        values,
-        nodata: -9999,
-        min: Math.min(...valid),
-        max: Math.max(...valid)
-      });
-    }
-
-    function loadDefaultDemPreview() {
-      const image = new Image();
-      image.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = image.naturalWidth;
-        canvas.height = image.naturalHeight;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(image, 0, 0);
-        state.demCanvas = canvas;
-        state.demInfo = {
-          name: "HUAIHE-WJB",
-          ncols: image.naturalWidth,
-          nrows: image.naturalHeight,
-          min: 15,
-          max: 2020
-        };
-        demPill.textContent = "DEM HUAIHE-WJB";
-        addAgentMessage("已加载本地淮河/王家坝 DEM 彩色底图，作为研究区地形背景。", "ok");
-      };
-      image.onerror = () => {
-        createSampleDem();
-        addAgentMessage("未能读取本地 DEM 预览图，已切换为合成 DEM。", "warn");
-      };
-      image.src = "dem_assets/huaihe_wjb_dem_90_preview.png";
-    }
-
-    function drawMap() {
-      const rect = resizeCanvas(mapCanvas);
-      const w = rect.width;
-      const h = rect.height;
-      mapCtx.clearRect(0, 0, w, h);
-
-      const grd = mapCtx.createLinearGradient(0, 0, w, h);
-      grd.addColorStop(0, "#09100f");
-      grd.addColorStop(0.42, "#0d1718");
-      grd.addColorStop(1, "#11171c");
-      mapCtx.fillStyle = grd;
-      mapCtx.fillRect(0, 0, w, h);
-
-      const wash = mapCtx.createLinearGradient(0, h * 0.1, w, h * 0.92);
-      wash.addColorStop(0, "rgba(18, 44, 39, 0.26)");
-      wash.addColorStop(0.55, "rgba(14, 27, 30, 0.08)");
-      wash.addColorStop(1, "rgba(20, 34, 44, 0.28)");
-      mapCtx.fillStyle = wash;
-      mapCtx.fillRect(0, 0, w, h);
-
-      mapCtx.lineWidth = 1;
-      for (let y = -30; y < h + 80; y += 58) {
-        mapCtx.beginPath();
-        for (let x = -20; x <= w + 20; x += 34) {
-          const yy = y + Math.sin(x / 110 + y / 75) * 11 + Math.cos(x / 260 + state.t / 900) * 5;
-          x === -20 ? mapCtx.moveTo(x, yy) : mapCtx.lineTo(x, yy);
-        }
-        mapCtx.strokeStyle = "rgba(141, 160, 154, 0.055)";
-        mapCtx.stroke();
-      }
-      for (let x = 40; x < w; x += 96) {
-        mapCtx.beginPath();
-        mapCtx.moveTo(x, 0);
-        mapCtx.lineTo(x + Math.sin(x / 140) * 28, h);
-        mapCtx.strokeStyle = "rgba(70,217,255,0.035)";
-        mapCtx.stroke();
-      }
-
-      const cx = w * 0.52;
-      const cy = h * 0.50;
-      mapCtx.save();
-      mapCtx.translate(cx, cy);
-      const basin = [
-        [-210, -120], [-130, -185], [-38, -154], [72, -175],
-        [196, -96], [220, 34], [146, 166], [28, 205],
-        [-112, 168], [-198, 72], [-228, -24]
-      ];
-
-      traceBasinPath(mapCtx, basin);
-      if (state.demCanvas) {
-        mapCtx.fillStyle = "rgba(0,0,0,0.22)";
-        mapCtx.shadowColor = "rgba(0,0,0,0.48)";
-        mapCtx.shadowBlur = 34;
-        mapCtx.shadowOffsetY = 14;
-        mapCtx.fill();
-        mapCtx.shadowBlur = 0;
-        mapCtx.shadowOffsetY = 0;
-
-        mapCtx.save();
-        mapCtx.clip();
-        mapCtx.filter = "saturate(1.12) contrast(1.16) brightness(1.06)";
-        mapCtx.drawImage(state.demCanvas, -296, -248, 592, 514);
-        mapCtx.filter = "none";
-        const terrainVeil = mapCtx.createLinearGradient(-296, -248, 296, 266);
-        terrainVeil.addColorStop(0, "rgba(255,255,255,0.05)");
-        terrainVeil.addColorStop(0.46, "rgba(10,22,18,0.04)");
-        terrainVeil.addColorStop(1, "rgba(0,0,0,0.18)");
-        mapCtx.fillStyle = terrainVeil;
-        mapCtx.fillRect(-296, -248, 592, 514);
-        for (let c = -210; c <= 210; c += 26) {
-          mapCtx.beginPath();
-          for (let x = -290; x <= 290; x += 18) {
-            const y = c + Math.sin(x / 34 + c / 41) * 8 + Math.cos(x / 80) * 5;
-            x === -290 ? mapCtx.moveTo(x, y) : mapCtx.lineTo(x, y);
-          }
-          mapCtx.strokeStyle = c % 52 === 0 ? "rgba(231,238,232,0.10)" : "rgba(231,238,232,0.055)";
-          mapCtx.lineWidth = c % 52 === 0 ? 0.9 : 0.55;
-          mapCtx.stroke();
-        }
-        mapCtx.restore();
-      } else {
-        mapCtx.fillStyle = "rgba(35,94,71,0.24)";
-        mapCtx.fill();
-      }
-
-      traceBasinPath(mapCtx, basin);
-      mapCtx.strokeStyle = "rgba(89, 214, 146, 0.76)";
-      mapCtx.lineWidth = 2.2;
-      mapCtx.stroke();
-      mapCtx.strokeStyle = "rgba(231,242,238,0.12)";
-      mapCtx.lineWidth = 0.8;
-      mapCtx.stroke();
-
-      const rivers = [
-        [[-170, -118], [-92, -82], [-18, -40], [44, 10], [126, 72], [188, 138]],
-        [[-44, -134], [-24, -74], [-18, -40]],
-        [[98, -124], [78, -58], [44, 10]],
-        [[-164, 80], [-76, 42], [44, 10]],
-        [[18, 186], [70, 112], [126, 72]]
-      ];
-      rivers.forEach((line, idx) => {
-        mapCtx.beginPath();
-        line.forEach(([x, y], i) => {
-          const wobble = Math.sin(state.t / 34 + idx + i) * 1.8;
-          i ? mapCtx.lineTo(x + wobble, y) : mapCtx.moveTo(x + wobble, y);
-        });
-        mapCtx.lineCap = "round";
-        mapCtx.lineJoin = "round";
-        mapCtx.shadowColor = idx === 0 ? "rgba(70,217,255,0.42)" : "transparent";
-        mapCtx.shadowBlur = idx === 0 ? 10 : 0;
-        mapCtx.strokeStyle = idx === 0 ? "rgba(82,216,255,0.92)" : "rgba(81,177,198,0.58)";
-        mapCtx.lineWidth = idx === 0 ? 3.4 : 1.6;
-        mapCtx.stroke();
-        mapCtx.shadowBlur = 0;
-      });
-
-      const mainRiver = rivers[0];
-      for (let i = 0; i < 8; i += 1) {
-        const p = (state.t * 0.006 + i / 10) % 1;
-        const scaled = p * (mainRiver.length - 1);
-        const idx = Math.min(mainRiver.length - 2, Math.floor(scaled));
-        const local = scaled - idx;
-        const a = mainRiver[idx];
-        const b = mainRiver[idx + 1];
-        const x = a[0] + (b[0] - a[0]) * local;
-        const y = a[1] + (b[1] - a[1]) * local;
-        const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
-        mapCtx.save();
-        mapCtx.translate(x, y);
-        mapCtx.rotate(angle);
-        mapCtx.beginPath();
-        mapCtx.moveTo(7, 0);
-        mapCtx.lineTo(-4, -4);
-        mapCtx.lineTo(-2, 0);
-        mapCtx.lineTo(-4, 4);
-        mapCtx.closePath();
-        mapCtx.fillStyle = "rgba(116,226,255,0.74)";
-        mapCtx.shadowColor = "rgba(70,217,255,0.46)";
-        mapCtx.shadowBlur = 7;
-        mapCtx.fill();
-        mapCtx.restore();
-      }
-
-      const stations = [
-        [-18, -40, "S1"], [44, 10, "S2"], [126, 72, "S3"], [188, 138, "OUT"]
-      ];
-      stations.forEach(([x, y, name], idx) => {
-        mapCtx.beginPath();
-        mapCtx.arc(x, y, idx === 3 ? 8 : 6, 0, Math.PI * 2);
-        mapCtx.shadowColor = idx === 3 ? "rgba(248,197,90,0.45)" : "rgba(68,214,133,0.45)";
-        mapCtx.shadowBlur = 10;
-        mapCtx.fillStyle = idx === 3 ? "#f8c55a" : "#44d685";
-        mapCtx.fill();
-        mapCtx.shadowBlur = 0;
-        mapCtx.strokeStyle = "#0b0f0f";
-        mapCtx.lineWidth = 2;
-        mapCtx.stroke();
-        mapCtx.fillStyle = "#e7f2ee";
-        mapCtx.font = "12px Segoe UI";
-        mapCtx.fillText(name, x + 10, y - 8);
-      });
-
-      traceBasinPath(mapCtx, basin);
-      mapCtx.save();
-      mapCtx.clip();
-      for (let i = 0; i < 18; i += 1) {
-        const angle = i * 1.83 + state.t * 0.01;
-        const radius = 38 + (i % 6) * 28 + (state.t % 54) * 0.7;
-        const x = Math.cos(angle) * radius + 18;
-        const y = Math.sin(angle * 0.7) * radius * 0.55 - 12;
-        const r = 2.2 + (i % 4) * 0.8;
-        mapCtx.beginPath();
-        mapCtx.arc(x, y, r, 0, Math.PI * 2);
-        mapCtx.fillStyle = i % 3 === 0 ? "rgba(182,140,255,0.26)" : "rgba(70,217,255,0.18)";
-        mapCtx.fill();
-      }
-      mapCtx.restore();
-      mapCtx.restore();
-    }
-
-    function advanceHydroSeries() {
-      const i = state.t / 18;
-      const stormCenter = 92;
-      const storm = Math.exp(-Math.pow(((i % 132) - stormCenter) / 22, 2)) * 330;
-      const base = 455 + Math.sin(i / 5.5) * 46 + Math.sin(i / 17) * 28;
-      const obs = base + storm * 0.62 + Math.sin(i * 1.7) * 10;
-      const sim = base - 14 + storm * 0.54 + Math.sin(i * 1.45 + 1.2) * 13;
-      const fcst = base + 18 + storm * 0.76 + Math.sin(i * 1.15 + 2.5) * 16;
-      chartData.shift();
-      chartData.push({ obs, sim, fcst });
-    }
-
-    function drawChart() {
-      const rect = resizeCanvas(chartCanvas);
-      const w = rect.width;
-      const h = rect.height;
-      chartCtx.clearRect(0, 0, w, h);
-      chartCtx.fillStyle = "#0b0f0f";
-      chartCtx.fillRect(0, 0, w, h);
-
-      const pad = { left: 42, right: 16, top: 36, bottom: 28 };
-      const min = 300;
-      const max = 1120;
-      const innerW = w - pad.left - pad.right;
-      const innerH = h - pad.top - pad.bottom;
-
-      chartCtx.strokeStyle = "rgba(231,242,238,0.08)";
-      chartCtx.lineWidth = 1;
-      for (let i = 0; i <= 4; i += 1) {
-        const y = pad.top + (innerH * i) / 4;
-        chartCtx.beginPath();
-        chartCtx.moveTo(pad.left, y);
-        chartCtx.lineTo(w - pad.right, y);
-        chartCtx.stroke();
-      }
-
-      const drawLine = (key, color, width, offset = 0) => {
-        chartCtx.beginPath();
-        chartData.forEach((d, i) => {
-          const value = d[key] + Math.sin((state.t + i * 3 + offset) / 22) * 8;
-          const x = pad.left + (i / (chartData.length - 1)) * innerW;
-          const y = pad.top + innerH - ((value - min) / (max - min)) * innerH;
-          i ? chartCtx.lineTo(x, y) : chartCtx.moveTo(x, y);
-        });
-        chartCtx.strokeStyle = color;
-        chartCtx.lineWidth = width;
-        chartCtx.stroke();
-      };
-
-      const threshold = Number(document.getElementById("threshold").value) || 920;
-      const ty = pad.top + innerH - ((threshold - min) / (max - min)) * innerH;
-      chartCtx.setLineDash([6, 5]);
-      chartCtx.strokeStyle = "rgba(248,197,90,0.72)";
-      chartCtx.beginPath();
-      chartCtx.moveTo(pad.left, ty);
-      chartCtx.lineTo(w - pad.right, ty);
-      chartCtx.stroke();
-      chartCtx.setLineDash([]);
-
-      drawLine("obs", "#44d685", 2.5, 3);
-      drawLine("sim", "#46d9ff", 2, 13);
-      drawLine("fcst", "#f8c55a", 2.5, 21);
-
-      chartCtx.fillStyle = "#8da09a";
-      chartCtx.font = "11px Segoe UI";
-      chartCtx.fillText("m3/s", 10, pad.top - 8);
-      chartCtx.fillText("T+72h", w - 56, h - 8);
-    }
-
-    function updateMetrics() {
-      if (state.stream) {
-        if (state.t % 18 === 0) advanceHydroSeries();
-        state.flow = 682 + Math.sin(state.t / 34) * 44 + Math.sin(state.t / 83) * 18;
-        state.peak = Math.max(...chartData.map((d) => d.fcst));
-        state.latency = 2 + Math.round(Math.abs(Math.sin(state.t / 45) * 4));
-      }
-      if (state.running) {
-        state.nse = Math.min(0.91, state.nse + 0.0009);
-      }
-      flowNow.textContent = Math.round(state.flow);
-      peakFlow.textContent = Math.round(state.peak);
-      nse.textContent = state.nse.toFixed(2);
-      latency.textContent = String(state.latency).padStart(2, "0");
-      modelPill.textContent = `MODEL ${state.model}`;
-      const threshold = Number(document.getElementById("threshold").value) || 920;
-      const warning = state.peak >= threshold;
-      healthTag.textContent = warning ? "WATCH PEAK FLOW" : "HEALTH 99.4%";
-      healthTag.style.borderColor = warning ? "rgba(248,197,90,0.7)" : "rgba(70,217,255,0.42)";
-      healthTag.style.color = warning ? "var(--amber)" : "var(--cyan)";
-      basinTag.textContent = warning ? "FORECAST WATCH" : "BASIN READY";
-      liveSubtitle.textContent = warning
-        ? `预报洪峰 ${Math.round(state.peak)} m3/s 接近或超过阈值 ${threshold} m3/s`
-        : `过程线滚动刷新，当前流量 ${Math.round(state.flow)} m3/s`;
-
-      if (state.t - state.autoLogAt > 330) {
-        state.autoLogAt = state.t;
-        addAgentMessage(
-          warning
-            ? `自动诊断：${state.model} 预报洪峰超过阈值，建议检查降雨预报和上游站点。`
-            : `自动诊断：数据流正常，${state.model} 过程线已完成一次滚动更新。`,
-          warning ? "warn" : "ok"
-        );
-      }
-    }
-
-    function renderWorkflow() {
-      workflowEls.forEach((el, idx) => {
-        const value = Math.round(state.workflow[idx]);
-        el.querySelector(".bar span").style.width = `${value}%`;
-        el.querySelector("em").textContent = value === 0 ? "等待任务" : value < 100 ? `${value}%` : "完成";
-      });
-    }
-
-    function addAgentMessage(text, type = "") {
-      const div = document.createElement("div");
-      div.className = `message ${type}`.trim();
-      div.textContent = text;
-      agentLog.appendChild(div);
-      agentLog.scrollTop = agentLog.scrollHeight;
-      state.messages += 1;
-      if (state.messages > 9) {
-        agentLog.removeChild(agentLog.firstElementChild);
-      }
-    }
-
-    function startDemo() {
-      if (state.running) return;
-      state.running = true;
-      state.workflow = [0, 0, 0, 0];
-      state.nse = 0.71;
-      statusText.textContent = "演示任务运行中：正在串联流域提取、驱动数据、率定和预报展示。";
-      addAgentMessage(`已生成 ${state.model} 前端任务请求，等待模型服务接入。`, "ok");
-      const labels = ["流域边界已生成", "驱动数据已完成", "参数集合已收敛", "预报产品已发布"];
-      let step = 0;
-      const timer = setInterval(() => {
-        state.workflow[step] = Math.min(100, state.workflow[step] + 8 + step * 2);
-        if (state.workflow[step] >= 100) {
-          addAgentMessage(labels[step], step === 2 ? "warn" : "ok");
-          step += 1;
-        }
-        if (step >= state.workflow.length) {
-          clearInterval(timer);
-          state.running = false;
-          statusText.textContent = "演示任务完成：前端已生成可视化结果，后端模型接口仍为占位。";
-        }
-      }, 180);
-    }
-
-    function resetDemo() {
-      state.running = false;
-      state.workflow = [0, 0, 0, 0];
-      state.nse = 0.71;
-      statusText.textContent = "前端演示已重置。未连接真实水文站、模型服务或数据库。";
-      renderWorkflow();
-      addAgentMessage("演示状态已重置。", "");
-    }
-
-    document.getElementById("runBtn").addEventListener("click", startDemo);
-    document.getElementById("resetBtn").addEventListener("click", resetDemo);
-    document.getElementById("streamBtn").addEventListener("click", (event) => {
-      state.stream = !state.stream;
-      event.currentTarget.textContent = state.stream ? "数据流 开" : "数据流 关";
-      statusText.textContent = state.stream ? "模拟数据流已恢复。" : "模拟数据流已暂停。";
-    });
-
-    document.getElementById("reselectBtn").addEventListener("click", () => {
-      if (typeof window.reopenGlobeIntro === "function") {
-        window.reopenGlobeIntro();
-        statusText.textContent = "已返回地球视图，请重新选择研究区。";
-      }
-    });
-
-    document.getElementById("demFile").addEventListener("change", async (event) => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const grid = parseDemText(text, file.name);
-        setDemGrid(grid);
-        statusText.textContent = `已载入研究区 DEM：${file.name}`;
-      } catch (error) {
-        addAgentMessage(`DEM 解析失败：${error.message}`, "warn");
-        statusText.textContent = "DEM 解析失败。请使用 ASCII Grid 或数字 CSV。";
-      }
-    });
-
-    document.getElementById("sampleDemBtn").addEventListener("click", () => {
-      createSampleDem();
-      statusText.textContent = "已生成合成 DEM 作为研究区地形底图。";
-    });
-
-    document.querySelectorAll("[data-switch]").forEach((sw) => {
-      sw.addEventListener("click", () => sw.classList.toggle("on"));
-    });
-
-    document.querySelectorAll(".segment").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".segment").forEach((el) => el.classList.remove("active"));
-        btn.classList.add("active");
-        state.model = btn.dataset.model;
-        addAgentMessage(`模型内核切换为 ${state.model}。`, "");
-      });
-    });
-
-    document.getElementById("agentBtn").addEventListener("click", () => {
-      const input = document.getElementById("agentInput");
-      const text = input.value.trim();
-      if (!text) return;
-      addAgentMessage(`用户指令：${text}`, "");
-      addAgentMessage("已解析为结构化任务：basin_extract -> forcing -> calibration -> forecast。", "ok");
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      addAgentMessage("报告导出为前端占位操作，接入后端后可生成 PDF/Word。", "warn");
-    });
-
-    document.getElementById("snapshotBtn").addEventListener("click", () => {
-      statusText.textContent = `快照已记录：${new Date().toLocaleString("zh-CN")}`;
-    });
-
-    function updateClock() {
-      const now = new Date();
-      clock.textContent = now.toLocaleString("zh-CN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
-    }
-
-    function loop() {
-      state.t += 1;
-      updateClock();
-      updateMetrics();
-      renderWorkflow();
-      drawMap();
-      drawChart();
-      requestAnimationFrame(loop);
-    }
-
-    window.addEventListener("resize", () => {
-      drawMap();
-      drawChart();
-    });
-
-    updateClock();
-    loadDefaultDemPreview();
-    renderWorkflow();
-    loop();
-
-    /* ===== 地球三维入场动画 + 研究区选区 ===== */
-    (function globeIntro() {
-      const wrap = document.getElementById("globeIntro");
-      const canvas = document.getElementById("globeCanvas");
-      const statusEl = document.getElementById("globeStatus");
-      const coordsEl = document.getElementById("globeCoords");
-      const skipBtn = document.getElementById("globeSkip");
-      const picker = document.getElementById("globePicker");
-      const pickLatEl = document.getElementById("pickLat");
-      const pickLonEl = document.getElementById("pickLon");
-      const presetWrap = document.getElementById("globePresets");
-      const confirmBtn = document.getElementById("pickConfirm");
-      if (!wrap || !canvas) return;
-      const ctx = canvas.getContext("2d");
-      const DEG = Math.PI / 180;
-
-      // 默认研究区（淮河 / 王家坝），可被用户选区覆盖
-      const TARGET = { lat: 32.42, lon: 115.62 };
-
-      let W = 0, H = 0, dpr = 1;
-      function resize() {
-        dpr = window.devicePixelRatio || 1;
-        const r = canvas.getBoundingClientRect();
-        W = r.width; H = r.height;
-        canvas.width = Math.max(1, Math.floor(W * dpr));
-        canvas.height = Math.max(1, Math.floor(H * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resize();
-      window.addEventListener("resize", resize);
-
-      // 简化大陆轮廓（经纬度采样点），用于在球面上点缀陆地
-      const landDots = [];
-      for (let i = 0; i < 1400; i++) {
-        const lat = (Math.random() * 180 - 90);
-        const lon = (Math.random() * 360 - 180);
-        const n =
-          Math.sin(lat * 0.07) * Math.cos(lon * 0.05) +
-          Math.sin((lon + 40) * 0.04) * Math.cos((lat - 10) * 0.06) +
-          Math.cos((lon - 100) * 0.05) * Math.sin((lat + 20) * 0.05);
-        if (n > 0.15) landDots.push({ lat, lon });
-      }
-
-      // 星空背景
-      const stars = Array.from({ length: 160 }, () => ({
-        x: Math.random(), y: Math.random(),
-        r: Math.random() * 1.3 + 0.2,
-        a: Math.random() * 0.6 + 0.2
-      }));
-
-      // 真实世界纹理（等距圆柱投影：地形 / 河流 / 海洋），加载失败则回退到点阵地球
-      let textureReady = false;
-      let texData = null, texW = 0, texH = 0;
-      let texFallbackTried = false;
-      const sphereBuf = document.createElement("canvas");
-      const sphereBufCtx = sphereBuf.getContext("2d");
-      const worldImg = new Image();
-      worldImg.crossOrigin = "anonymous";
-      worldImg.onload = () => {
-        try {
-          const off = document.createElement("canvas");
-          texW = worldImg.naturalWidth;
-          texH = worldImg.naturalHeight;
-          off.width = texW; off.height = texH;
-          const octx = off.getContext("2d");
-          octx.drawImage(worldImg, 0, 0);
-          texData = octx.getImageData(0, 0, texW, texH).data;
-          textureReady = true;
-        } catch (e) {
-          textureReady = false; // 跨域污染则回退
-        }
-      };
-      worldImg.onerror = () => {
-        // 本地纹理缺失时回退到联网 CDN，再失败则用点阵地球
-        if (!texFallbackTried) {
-          texFallbackTried = true;
-          worldImg.src =
-            "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Equirectangular_projection_SW.jpg/1280px-Equirectangular_projection_SW.jpg";
-        } else {
-          textureReady = false;
-        }
-      };
-      worldImg.src = "assets/world_equirectangular.jpg";
-
-      // 将带真实纹理的球体渲染到屏幕（逐像素光线-球面映射 + 兰伯特光照）
-      function renderSphere(cx, cy, R, rotLon, rotLat) {
-        const cap = 360;                       // 内部渲染分辨率上限，控制性能
-        const D = 2 * R;
-        const scale = Math.min(1, cap / D);
-        const bw = Math.max(2, Math.round(D * scale));
-        if (sphereBuf.width !== bw || sphereBuf.height !== bw) {
-          sphereBuf.width = bw; sphereBuf.height = bw;
-        }
-        const img = sphereBufCtx.createImageData(bw, bw);
-        const buf = img.data;
-        const tilt = (rotLat - 18) * DEG;
-        const ct = Math.cos(tilt), st = Math.sin(tilt);
-        // 光照方向（视空间，左上前方）
-        const lx = -0.42, ly = 0.46, lz = 0.78;
-        for (let py = 0; py < bw; py++) {
-          const ny = -(((py + 0.5) / bw) * 2 - 1);
-          for (let px = 0; px < bw; px++) {
-            const nx = ((px + 0.5) / bw) * 2 - 1;
-            const r2 = nx * nx + ny * ny;
-            const di = (py * bw + px) * 4;
-            if (r2 > 1) { buf[di + 3] = 0; continue; }
-            const nz = Math.sqrt(1 - r2);
-            // 逆向地轴倾斜，得到球面真实坐标
-            const y = ny * ct + nz * st;
-            const z = -ny * st + nz * ct;
-            const lat = Math.asin(Math.max(-1, Math.min(1, y)));
-            let lon = Math.atan2(nx, z) / DEG - rotLon;
-            lon = ((lon + 180) % 360 + 360) % 360 - 180;
-            // 采样等距圆柱纹理
-            let u = ((lon + 180) / 360) * texW | 0;
-            let v = ((90 - lat / DEG) / 180) * texH | 0;
-            if (u < 0) u = 0; else if (u >= texW) u = texW - 1;
-            if (v < 0) v = 0; else if (v >= texH) v = texH - 1;
-            const ti = (v * texW + u) * 4;
-            // 兰伯特光照 + 边缘暗化
-            const diff = Math.max(0, nx * lx + ny * ly + nz * lz);
-            const shade = 0.32 + 0.78 * diff;
-            const rim = 0.55 + 0.45 * nz;
-            const k = shade * rim;
-            buf[di] = Math.min(255, texData[ti] * k);
-            buf[di + 1] = Math.min(255, texData[ti + 1] * k);
-            buf[di + 2] = Math.min(255, texData[ti + 2] * k);
-            buf[di + 3] = 255;
-          }
-        }
-        sphereBufCtx.putImageData(img, 0, 0);
-        ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(sphereBuf, cx - R, cy - R, D, D);
-      }
-
-      // 视图状态：球心、半径、当前旋转经度/纬度
-      const view = { cx: 0, cy: 0, R: 1, rotLon: 0, rotLat: 0 };
-
-      // 阶段：spin（旋转入场）→ pick（等待选区）→ dive（俯冲定位）
-      let phase = "spin";
-      const SPIN_DURATION = 2600;
-      const DIVE_DURATION = 2200;
-      let phaseStart = performance.now();
-      let finished = false;
-
-      // 选区相关
-      let pick = { lat: TARGET.lat, lon: TARGET.lon, has: true };
-      let diveFrom = null;   // 俯冲起始 rotLon/rotLat/zoom
-      let diveZoom = 1;
-
-      function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      }
-
-      // 经纬度 → 屏幕（考虑旋转经度 rotLon、旋转纬度 rotLat）
-      function project(lat, lon, cx, cy, R, rotLon, rotLat) {
-        const phi = lat * DEG;
-        const lambda = (lon + rotLon) * DEG;
-        let x = Math.cos(phi) * Math.sin(lambda);
-        let y = Math.sin(phi);
-        let z = Math.cos(phi) * Math.cos(lambda);
-        // 绕 X 轴旋转（纬度方向）+ 固定倾斜
-        const tilt = (rotLat - 18) * DEG;
-        const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
-        const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
-        return { sx: cx + x * R, sy: cy - y2 * R, z: z2 };
-      }
-
-      // 屏幕坐标 → 经纬度（反投影，命中球面才返回）
-      function unproject(px, py, cx, cy, R, rotLon, rotLat) {
-        const x = (px - cx) / R;
-        const yScreen = -(py - cy) / R;
-        const r2 = x * x + yScreen * yScreen;
-        if (r2 > 1) return null; // 点在球外
-        const zScreen = Math.sqrt(1 - r2);
-        // 逆向固定倾斜
-        const tilt = (rotLat - 18) * DEG;
-        const y = yScreen * Math.cos(tilt) + zScreen * Math.sin(tilt);
-        const z = -yScreen * Math.sin(tilt) + zScreen * Math.cos(tilt);
-        const lat = Math.asin(Math.max(-1, Math.min(1, y))) / DEG;
-        let lon = Math.atan2(x, z) / DEG - rotLon;
-        lon = ((lon + 180) % 360 + 360) % 360 - 180;
-        return { lat, lon };
-      }
-
-      function drawGlobe(now) {
-        ctx.clearRect(0, 0, W, H);
-        for (const s of stars) {
-          ctx.globalAlpha = s.a * (0.6 + 0.4 * Math.sin(now / 600 + s.x * 10));
-          ctx.fillStyle = "#bfe9ff";
-          ctx.fillRect(s.x * W, s.y * H, s.r, s.r);
-        }
-        ctx.globalAlpha = 1;
-
-        const cx = view.cx, cy = view.cy, R = view.R;
-        const rotLon = view.rotLon, rotLat = view.rotLat;
-
-        const glow = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, R * 1.25);
-        glow.addColorStop(0, "rgba(70,217,255,0.16)");
-        glow.addColorStop(1, "rgba(70,217,255,0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (textureReady && texData) {
-          // 真实世界纹理球体（地形 / 河流 / 海洋）
-          renderSphere(cx, cy, R, rotLon, rotLat);
-        } else {
-          // 回退：海洋渐变球 + 陆地点阵
-          const ocean = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.2, cx, cy, R);
-          ocean.addColorStop(0, "#1b4a63");
-          ocean.addColorStop(0.7, "#0f2c3e");
-          ocean.addColorStop(1, "#06141d");
-          ctx.fillStyle = ocean;
-          ctx.beginPath();
-          ctx.arc(cx, cy, R, 0, Math.PI * 2);
-          ctx.fill();
-
-          for (const d of landDots) {
-            const p = project(d.lat, d.lon, cx, cy, R, rotLon, rotLat);
-            if (p.z <= 0) continue;
-            ctx.globalAlpha = 0.35 + 0.65 * p.z;
-            ctx.fillStyle = "#3fae6b";
-            const dotR = Math.max(0.8, R * 0.011);
-            ctx.fillRect(p.sx, p.sy, dotR, dotR);
-          }
-          ctx.globalAlpha = 1;
-        }
-
-        ctx.strokeStyle = "rgba(231,242,238,0.10)";
-        ctx.lineWidth = 0.6;
-        for (let lat = -60; lat <= 60; lat += 30) {
-          ctx.beginPath();
-          let started = false;
-          for (let lon = -180; lon <= 180; lon += 6) {
-            const p = project(lat, lon, cx, cy, R, rotLon, rotLat);
-            if (p.z <= 0) { started = false; continue; }
-            started ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy);
-            started = true;
-          }
-          ctx.stroke();
-        }
-        for (let lon = -180; lon < 180; lon += 30) {
-          ctx.beginPath();
-          let started = false;
-          for (let lat = -90; lat <= 90; lat += 6) {
-            const p = project(lat, lon, cx, cy, R, rotLon, rotLat);
-            if (p.z <= 0) { started = false; continue; }
-            started ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy);
-            started = true;
-          }
-          ctx.stroke();
-        }
-
-        ctx.strokeStyle = "rgba(70,217,255,0.5)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // 研究区标记
-        if (pick.has) {
-          const target = project(pick.lat, pick.lon, cx, cy, R, rotLon, rotLat);
-          if (target.z > 0) {
-            const pulse = (Math.sin(now / 220) + 1) / 2;
-            ctx.strokeStyle = "rgba(248,197,90,0.9)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(target.sx, target.sy, 8 + pulse * 12 + diveZoom * 1.2, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = "#f8c55a";
-            ctx.beginPath();
-            ctx.arc(target.sx, target.sy, 4 + diveZoom * 0.4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "rgba(255,107,122,0.85)";
-            ctx.lineWidth = 1;
-            const cs = 16 + diveZoom * 1.2;
-            ctx.beginPath();
-            ctx.moveTo(target.sx - cs, target.sy); ctx.lineTo(target.sx - 6, target.sy);
-            ctx.moveTo(target.sx + 6, target.sy); ctx.lineTo(target.sx + cs, target.sy);
-            ctx.moveTo(target.sx, target.sy - cs); ctx.lineTo(target.sx, target.sy - 6);
-            ctx.moveTo(target.sx, target.sy + 6); ctx.lineTo(target.sx, target.sy + cs);
-            ctx.stroke();
-          }
-        }
-
-        const latLabel = `${Math.abs(pick.lat).toFixed(2)}&deg;${pick.lat >= 0 ? "N" : "S"}`;
-        const lonLabel = `${Math.abs(pick.lon).toFixed(2)}&deg;${pick.lon >= 0 ? "E" : "W"}`;
-        coordsEl.innerHTML = `LAT ${latLabel} &nbsp; LON ${lonLabel}`;
-      }
-
-      function frame(now) {
-        if (finished) return;
-
-        const cx = W * 0.5;
-        const cy = H * 0.46;
-        const baseR = Math.min(W, H) * 0.26;
-
-        if (phase === "spin") {
-          const tRaw = Math.min(1, (now - phaseStart) / SPIN_DURATION);
-          const t = easeInOutCubic(tRaw);
-          // 自转 1.2 圈，最终把默认研究区经度转到正面
-          const spinTurns = 1.2;
-          view.cx = cx; view.cy = cy; view.R = baseR;
-          view.rotLon = (-TARGET.lon) * t + (1 - t) * (TARGET.lon - 360 * spinTurns);
-          view.rotLat = 0;
-          diveZoom = 1;
-          statusEl.textContent = tRaw < 0.5
-            ? "正在初始化全球水文节点…"
-            : "同步遥感与再分析数据流…";
-          drawGlobe(now);
-          if (tRaw >= 1) enterPickPhase();
-        } else if (phase === "pick") {
-          view.cx = cx; view.cy = cy; view.R = baseR;
-          // 缓慢自转，等待用户选择
-          view.rotLon -= 0.12;
-          diveZoom = 1;
-          statusEl.textContent = "请选择研究区：点击地球或输入经纬度";
-          drawGlobe(now);
-        } else if (phase === "dive") {
-          const tRaw = Math.min(1, (now - phaseStart) / DIVE_DURATION);
-          view.cx = cx; view.cy = cy;
-          const ALIGN = 0.42; // 前 42% 用于快速转动定位，其余用于俯冲展开
-
-          if (tRaw < ALIGN) {
-            // 第一段：快速转动，把选中点旋到正面正中（zoom 保持 1）
-            const t1 = easeInOutCubic(tRaw / ALIGN);
-            view.rotLon = diveFrom.rotLon + (-pick.lon - diveFrom.rotLon) * t1;
-            view.rotLat = diveFrom.rotLat + (pick.lat - diveFrom.rotLat) * t1;
-            diveZoom = 1;
-            view.R = baseR;
-            statusEl.textContent = "正在快速定位研究区…";
-            drawGlobe(now);
-            // 接近对正时给目标一圈锁定光环
-            if (t1 > 0.7) {
-              const target = project(pick.lat, pick.lon, cx, cy, baseR, view.rotLon, view.rotLat);
-              if (target.z > 0) {
-                const lock = (t1 - 0.7) / 0.3;
-                ctx.strokeStyle = `rgba(70,217,255,${0.6 * (1 - lock)})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(target.sx, target.sy, 10 + (1 - lock) * 70, 0, Math.PI * 2);
-                ctx.stroke();
-              }
-            }
-          } else {
-            // 第二段：目标已对正，以其为中心放大俯冲
-            const t2 = easeInOutCubic((tRaw - ALIGN) / (1 - ALIGN));
-            view.rotLon = -pick.lon;
-            view.rotLat = pick.lat;
-            diveZoom = 1 + t2 * 7.5;
-            view.R = baseR * diveZoom;
-            statusEl.textContent = "正在俯冲进入研究区…";
-            drawGlobe(now);
-            // 以目标（屏幕中心）为圆心向外扩散的冲击波
-            const ringT = (t2 * 1.6) % 1;
-            ctx.strokeStyle = `rgba(248,197,90,${0.5 * (1 - ringT)})`;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(cx, cy, ringT * Math.max(W, H) * 0.6, 0, Math.PI * 2);
-            ctx.stroke();
-            // 末段白屏过渡（俯冲进入大气层）
-            if (t2 > 0.78) {
-              ctx.globalAlpha = (t2 - 0.78) / 0.22;
-              ctx.fillStyle = "#dff3ff";
-              ctx.fillRect(0, 0, W, H);
-              ctx.globalAlpha = 1;
-            }
-          }
-          if (tRaw >= 1) { endIntro(); return; }
-        }
-
-        requestAnimationFrame(frame);
-      }
-
-      function enterPickPhase() {
-        phase = "pick";
-        phaseStart = performance.now();
-        picker.classList.add("is-active");
-        canvas.classList.add("is-pickable");
-        skipBtn.textContent = "跳过并使用默认研究区 ›";
-      }
-
-      function setPick(lat, lon, syncInputs) {
-        pick.lat = Math.max(-90, Math.min(90, lat));
-        pick.lon = ((lon + 180) % 360 + 360) % 360 - 180;
-        pick.has = true;
-        if (syncInputs) {
-          pickLatEl.value = pick.lat.toFixed(4);
-          pickLonEl.value = pick.lon.toFixed(4);
-        }
-        // 高亮匹配的预设
-        presetWrap.querySelectorAll("button").forEach((b) => {
-          const on = Math.abs(parseFloat(b.dataset.lat) - pick.lat) < 0.05 &&
-                     Math.abs(parseFloat(b.dataset.lon) - pick.lon) < 0.05;
-          b.classList.toggle("is-on", on);
-        });
-      }
-
-      // 地球点击选点
-      canvas.addEventListener("click", (e) => {
-        if (phase !== "pick") return;
-        const r = canvas.getBoundingClientRect();
-        const px = e.clientX - r.left;
-        const py = e.clientY - r.top;
-        const hit = unproject(px, py, view.cx, view.cy, view.R, view.rotLon, view.rotLat);
-        if (hit) setPick(hit.lat, hit.lon, true);
-      });
-
-      // 输入框手动改坐标
-      function onInput() {
-        const lat = parseFloat(pickLatEl.value);
-        const lon = parseFloat(pickLonEl.value);
-        if (Number.isFinite(lat) && Number.isFinite(lon)) setPick(lat, lon, false);
-      }
-      pickLatEl.addEventListener("input", onInput);
-      pickLonEl.addEventListener("input", onInput);
-
-      // 预设按钮
-      presetWrap.querySelectorAll("button").forEach((b) => {
-        b.addEventListener("click", () => {
-          setPick(parseFloat(b.dataset.lat), parseFloat(b.dataset.lon), true);
-        });
-      });
-
-      // 确认 → 俯冲定位
-      confirmBtn.addEventListener("click", startDive);
-
-      function startDive() {
-        if (phase !== "pick") return;
-        onInput();
-        phase = "dive";
-        phaseStart = performance.now();
-        picker.classList.remove("is-active");
-        canvas.classList.remove("is-pickable");
-        // 把起始经度归一到离目标最短路径，避免快速转动时绕远圈
-        const targetLon = -pick.lon;
-        let startLon = view.rotLon;
-        let d = ((targetLon - startLon + 540) % 360) - 180;
-        startLon = targetLon - d;
-        diveFrom = { rotLon: startLon, rotLat: view.rotLat };
-      }
-
-      function endIntro() {
-        if (finished) return;
-        finished = true;
-        wrap.classList.add("is-done");
-        // 将选中的研究区坐标同步到主界面输入框
-        const lonInput = document.getElementById("lon");
-        const latInput = document.getElementById("lat");
-        if (lonInput) lonInput.value = pick.lon.toFixed(4);
-        if (latInput) latInput.value = pick.lat.toFixed(4);
-        setTimeout(() => {
-          // 隐藏而非移除，便于之后回退重新选区
-          wrap.style.display = "none";
-          drawMap();
-          drawChart();
-        }, 900);
-      }
-
-      // 回退：重新打开地球并回到旋转选区状态
-      function reopen() {
-        finished = false;
-        phase = "spin";
-        phaseStart = performance.now();
-        diveZoom = 1;
-        wrap.style.display = "";
-        // 强制回流后再移除淡出类，确保过渡动画生效
-        void wrap.offsetWidth;
-        wrap.classList.remove("is-done");
-        picker.classList.remove("is-active");
-        canvas.classList.remove("is-pickable");
-        skipBtn.textContent = "跳过 ›";
-        resize();
-        requestAnimationFrame(frame);
-      }
-      window.reopenGlobeIntro = reopen;
-
-      // 跳过：spin 阶段直接进入选区；pick 阶段用默认研究区直接结束
-      skipBtn.addEventListener("click", () => {
-        if (phase === "spin") { enterPickPhase(); return; }
-        if (phase === "pick") { startDive(); return; }
-        endIntro();
-      });
-
-      setPick(TARGET.lat, TARGET.lon, true);
-      requestAnimationFrame(frame);
-    })();
-  </script>
+  <!-- 数据导入弹窗 -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="uploadModalTitle">导入外部观测与栅格数据</h3>
+        <button type="button" class="btn btn-sm" data-close-modal>关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-grid">
+          <div class="upload-item">
+            <h4>1. 导入自定义空间点位 CSV 叠加层</h4>
+            <p>需包含 <code>lon/longitude</code>、<code>lat/latitude</code> 表头及至少 1 个数值属性列，自动匹配坐标并生成动态色带。</p>
+            <div class="upload-actions">
+              <input type="file" id="customSpatialInput" accept=".csv,.txt" />
+              <button type="button" class="btn btn-sm" id="clearSpatialBtn">清除叠加层</button>
+            </div>
+          </div>
+          <div class="upload-item">
+            <h4>2. 导入数字高程模型 DEM（Esri ASCII Grid / 数字栅格）</h4>
+            <p>支持 <code>.asc</code>、<code>.txt</code>、<code>.csv</code> 格式，导入后将自动切换至“地形 DEM”图层并按生态高程色带渲染。</p>
+            <div class="upload-actions">
+              <input type="file" id="customDemInput" accept=".asc,.txt,.csv,.dem" />
+              <button type="button" class="btn btn-sm" id="resetDemBtn">恢复默认王家坝 DEM</button>
+            </div>
+          </div>
+          <div class="upload-item">
+            <h4>3. 导入流域月尺度降水/气温时间序列 CSV</h4>
+            <p>需包含 <code>Year</code>、<code>Month</code>、<code>Prec</code>（及可选 <code>Temp</code>）列，系统将重算滑动窗口前期降水与亏缺时段。</p>
+            <div class="upload-actions">
+              <input type="file" id="customClimateInput" accept=".csv,.txt" />
+              <button type="button" class="btn btn-sm" id="resetClimateBtn">恢复 2001–2024 默认序列</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 原理与指南弹窗 -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="guideModalTitle">系统科学原理与软件著作权说明</h3>
+        <button type="button" class="btn btn-sm" data-close-modal>关闭</button>
+      </div>
+      <div class="modal-body">
+        <h4>一、总体定位与科学模型依据</h4>
+        <p>本软件聚焦中国气候过渡带典型流域——淮河流域（2001–2024 年），整合 MODIS 总初级生产力 (GPP)、ChinaMet 气象要素与 TerraClimate 水文干旱指标，通过时空深度学习框架 (PSO-LSTM-Transformer) 实现月尺度 1 km GPP 重建（全流域均值 R² = 0.8411，RMSE = 20.04 g C/m²·month）。</p>
+        <h4>二、核心诊断模块与阈值体系</h4>
+        <p>1. <strong>SHAP 归因与主导生态水文分区</strong>：将像元级 GPP 波动分解为 VPD、前期 5 月降水 (Ante_Prec_5m)、前期 3 月气温 (Ante_Temp_3m)、土壤水分 (Soil) 与潜在蒸散 (PET) 五大驱动贡献，识别 5 类主导生态水文控制分区。<br>
+        2. <strong>复合干旱协同放大指数 (SI)</strong>：识别高大气需水与前期水文亏缺同步失衡区域；全流域约 11.06% 网格呈负协同效应（SI &lt; 0），即双因子联合造成的生产力损失超出线性叠加预期。<br>
+        3. <strong>双阈值相空间与恢复时间评估 (TtR)</strong>：基于经验转折点 <code>VPD ≈ 0.82 kPa</code> 与 <code>Ante_prec_5 ≈ 233 mm</code> 划分四象限状态，并结合纬度梯度（+0.20 月/度）与前期降水主导约束开展灾后恢复期定量推演。</p>
+        <h4>三、完整交互与数据导出闭环</h4>
+        <p>支持三维地球选区联动定位、多专题图层与条件筛选、自定义空间/DEM/气象文件导入、专题图高清 PNG 导出、筛选格网 CSV 导出以及一键生成可打印 HTML 综合生态水文诊断报告。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 核心数据与模块化业务脚本（经典脚本顺序加载，兼容 file:// 与 https://） -->
+  <script src="data/huaihe_dataset.js"></script>
+  <script src="js/namespace.js"></script>
+  <script src="js/colormaps.js"></script>
+  <script src="js/hydro_engine.js"></script>
+  <script src="js/globe_intro.js"></script>
+  <script src="js/map_canvas.js"></script>
+  <script src="js/charts_canvas.js"></script>
+  <script src="js/report_export.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

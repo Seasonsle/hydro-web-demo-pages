@@ -1,0 +1,271 @@
+/* ==========================================================================
+ * HuaiEcoHydro Studio V1.0 — 3D Earth Positioning & Study Area Selector
+ * ========================================================================== */
+
+.globe-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: radial-gradient(circle at 46% 48%, #0E222B 0%, #071217 58%, #040A0D 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 720ms ease;
+}
+
+.globe-intro.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#globeCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#globeCanvas.is-pickable {
+  cursor: grab;
+}
+
+#globeCanvas.is-dragging {
+  cursor: grabbing;
+}
+
+.globe-banner {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  max-width: 520px;
+  pointer-events: none;
+}
+
+.globe-banner-kicker {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #7EEAD0;
+  background: rgba(56, 201, 152, 0.14);
+  border: 1px solid rgba(126, 234, 208, 0.35);
+}
+
+.globe-banner h2 {
+  margin: 8px 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #F2F7F5;
+  letter-spacing: 0.01em;
+}
+
+.globe-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #9FB7B0;
+}
+
+.globe-hud {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.globe-status {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #7EEAD0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.globe-coords {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #B4C9C2;
+}
+
+.globe-picker {
+  position: absolute;
+  top: 50%;
+  right: 32px;
+  transform: translateY(-50%);
+  width: 312px;
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(12, 24, 29, 0.86);
+  border: 1px solid rgba(126, 234, 208, 0.25);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+  color: #EAF3F0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+
+.globe-picker.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.globe-picker-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #F4FAF8;
+}
+
+.globe-picker-hint {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #9CB4AD;
+  line-height: 1.5;
+}
+
+.globe-picker-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.globe-picker-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #9CB4AD;
+}
+
+.globe-picker-row input {
+  width: 100%;
+  height: 33px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(156, 180, 173, 0.32);
+  background: rgba(6, 13, 16, 0.85);
+  color: #F4FAF8;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.globe-picker-row input:focus {
+  outline: none;
+  border-color: #4FE0AF;
+}
+
+.globe-presets-label {
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: #9CB4AD;
+}
+
+.globe-picker-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.globe-picker-presets button {
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(156, 180, 173, 0.25);
+  background: rgba(24, 42, 49, 0.82);
+  color: #DCE9E4;
+  font-size: 11.5px;
+  text-align: left;
+  transition: all 140ms ease;
+}
+
+.globe-picker-presets button:hover {
+  border-color: #4FE0AF;
+  background: rgba(34, 62, 70, 0.92);
+}
+
+.globe-picker-presets button.is-on {
+  border-color: #4FE0AF;
+  background: rgba(56, 201, 152, 0.20);
+  color: #7EEAD0;
+  font-weight: 600;
+}
+
+.globe-picker-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.globe-confirm {
+  width: 100%;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2EB88A, #3A9BDC);
+  color: #041310;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.globe-confirm:hover {
+  filter: brightness(1.06);
+}
+
+.globe-skip {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(156, 180, 173, 0.35);
+  background: rgba(12, 24, 29, 0.78);
+  color: #C7D8D2;
+  font-size: 12px;
+}
+
+.globe-skip:hover {
+  border-color: #7EEAD0;
+  color: #FFFFFF;
+}
+
+@media (max-width: 820px) {
+  .globe-banner {
+    left: 16px;
+    right: 16px;
+    top: 14px;
+  }
+
+  .globe-banner h2 {
+    font-size: 16px;
+  }
+
+  .globe-picker {
+    top: auto;
+    bottom: 66px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    transform: none;
+  }
+
+  .globe-hud {
+    bottom: 16px;
+    left: 16px;
+    transform: none;
+    text-align: left;
+  }
+
+  .globe-skip {
+    right: 16px;
+    bottom: 16px;
+  }
+}
