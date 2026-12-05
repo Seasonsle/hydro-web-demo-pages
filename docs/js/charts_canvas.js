@@ -95,9 +95,9 @@
       return Math.abs(b.val) - Math.abs(a.val);
     });
 
-    var maxAbs = Math.max(0.005, Math.max.apply(null, items.map(function (it) { return Math.abs(it.val); })) * 1.24);
-    var padL = 94;
-    var padR = 56;
+    var maxAbs = Math.max(0.005, Math.max.apply(null, items.map(function (it) { return Math.abs(it.val); })) * 1.18);
+    var padL = 104;
+    var padR = 58;
     var padT = 12;
     var padB = 18;
     var plotW = w - padL - padR;
@@ -121,7 +121,7 @@
       var it = items[i];
       var cy = padT + i * rowH + rowH * 0.5;
       var barH = Math.min(16, rowH * 0.56);
-      var barW = Math.max(2, (Math.abs(it.val) / maxAbs) * (plotW * 0.48));
+      var barW = Math.max(2, (Math.abs(it.val) / maxAbs) * (plotW * 0.30));
 
       // Dominant factor subtle dot indicator
       if (i === 0) {
@@ -387,7 +387,7 @@
       ctx.fill();
     }
 
-    // Deficit threshold line & callout pill
+    // Deficit threshold line
     var threshY = yPrec(options.precThreshold);
     ctx.save();
     ctx.setLineDash([5, 4]);
@@ -398,18 +398,6 @@
     ctx.lineTo(pad.l + pw, threshY);
     ctx.stroke();
     ctx.restore();
-
-    var pillY = Math.max(pad.t + 3, threshY - 20);
-    ctx.fillStyle = c.cardBg;
-    ctx.strokeStyle = c.neg;
-    ctx.lineWidth = 0.9;
-    drawRoundedRect(ctx, pad.l + 6, pillY, 114, 16, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = c.neg;
-    ctx.textAlign = "left";
-    ctx.font = "600 10px 'Microsoft YaHei', sans-serif";
-    ctx.fillText("亏缺阈值 " + options.precThreshold + " mm", pad.l + 13, pillY + 11.5);
 
     // Antecedent cumulative precipitation curve
     ctx.strokeStyle = c.pos;
@@ -444,6 +432,19 @@
         ctx.fillText(tv + "℃", pad.l + pw + 5, yTemp(tv) + 3);
       });
     }
+
+    // Threshold callout pill drawn above curves so lines never bleed through text
+    var pillY = Math.max(pad.t + 3, threshY - 20);
+    ctx.fillStyle = c.cardBg;
+    ctx.strokeStyle = c.neg;
+    ctx.lineWidth = 0.9;
+    drawRoundedRect(ctx, pad.l + 6, pillY, 114, 16, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = c.neg;
+    ctx.textAlign = "left";
+    ctx.font = "600 10px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("亏缺阈值 " + options.precThreshold + " mm", pad.l + 13, pillY + 11.5);
 
     // Minimalist Nature spines: left + bottom
     ctx.strokeStyle = c.spine;
